@@ -13,6 +13,8 @@ export const translations: Record<string, any> = {
       },
       chat: {
         placeholder: "سؤال خود را بپرسید...",
+        search_placeholder: "جستجو در گفتگو...",
+        no_results: "موردی یافت نشد",
         send: "ارسال",
         listening: "در حال شنیدن...",
         processing: "در حال پردازش صوت...",
@@ -72,7 +74,6 @@ export const translations: Record<string, any> = {
         developed_by: "© 2025 تمامی حقوق محفوظ است MahdiArts - طراحی و توسعه توسط مهدی باغبان‌پور"
       },
       proposal: {
-        header_label: "طرح پیشنهادی (پروپوزال) پروژه پژوهشی-فناورانه",
         title: "مَهدی‌یار: دستیار هوش مصنوعی اسلامی",
         subtitle: "مبتنی بر معماری RAG جهت ارائه پاسخ‌های مستند و قابل اتکا",
         executor: "مجری پروژه: مهدی باغبانپور بروجنی",
@@ -117,6 +118,8 @@ export const translations: Record<string, any> = {
       },
       chat: {
         placeholder: "Ask your question...",
+        search_placeholder: "Search conversation...",
+        no_results: "No results found",
         send: "Send",
         listening: "Listening...",
         processing: "Processing audio...",
@@ -136,7 +139,7 @@ export const translations: Record<string, any> = {
         clear: "Clear History",
         clear_confirm: "Are you sure you want to clear the chat history?",
         copy: "Copy",
-        copied: "Copied",
+        "copied": "Copied",
         share: "Share",
         share_title: "MahdiYar Response",
         read_aloud: "Read Aloud",
@@ -176,7 +179,6 @@ export const translations: Record<string, any> = {
         developed_by: "© 2025 All rights reserved MahdiArts - Designed and Developed by Mahdi Baghbanpour"
       },
       proposal: {
-        header_label: "Research-Technological Project Proposal",
         title: "MahdiYar: Islamic AI Assistant",
         subtitle: "Based on RAG architecture for authentic and reliable answers",
         executor: "Project Executor: Mahdi Baghbanpour Boroujeni",
@@ -221,6 +223,8 @@ export const translations: Record<string, any> = {
       },
       chat: {
         placeholder: "اطرح سؤالك...",
+        search_placeholder: "البحث في المحادثة...",
+        no_results: "لا توجد نتائج",
         send: "إرسال",
         listening: "جاري الاستماع...",
         processing: "معالجة الصوت...",
@@ -280,7 +284,6 @@ export const translations: Record<string, any> = {
         developed_by: "© 2025 جميع الحقوق محفوظة MahdiArts - تصميم وتطوير مهدي باغبانپور"
       },
       proposal: {
-        header_label: "مقترح المشروع البحثي التكنولوجي",
         title: "مهدي‌يار: مساعد الذكاء الاصطناعي الإسلامي",
         subtitle: "مبني على بنية RAG لتقديم إجابات موثقة وموثوقة",
         executor: "منفذ المشروع: مهدي باغبانپور بروجنی",
@@ -325,24 +328,26 @@ export const translations: Record<string, any> = {
       },
       chat: {
         placeholder: "Sorunuzu sorun...",
+        search_placeholder: "Konuşmada ara...",
+        no_results: "Sonuç bulunamadı",
         send: "Gönder",
         listening: "Dinleniyor...",
         processing: "Ses işleniyor...",
         thinking: "Derin düşünülüyor...",
-        writing: "Yazıyor...",
-        mic_error: "Mikrofon erişimi reddedildi."
+        writing: "Yazılıyor...",
+        mic_error: "Mikrofona erişim reddedildi."
       },
       messages: {
-        welcome: "Allah'ın selamı üzerinize olsun. Ben MahdiYar, akıllı asistanınız. İslami öğretiler, hükümler veya tarihle ilgili herhangi bir soruyu sorun, güvenilir kaynaklar kullanarak cevaplayayım.",
+        welcome: "Selamun Aleyküm. Ben MahdiYar, akıllı asistanınız. İslami öğretiler, hükümler veya tarihle ilgili herhangi bir sorunuzu sorun, güvenilir kaynaklar kullanarak cevaplayayım.",
         error_generic: "Bir hata oluştu",
         error_network: "Maalesef bir bağlantı hatası oluştu. Lütfen internet bağlantınızı kontrol edin.",
         sources: "Kullanılan kaynaklar:",
-        transcription_failed: "Ses metne dönüştürülemedi."
+        transcription_failed: "Sesli metne dönüştürme başarısız oldu."
       },
       actions: {
-        start: "Konuşmayı Başlat",
+        start: "Sohbeti Başlat",
         clear: "Geçmişi Temizle",
-        clear_confirm: "Sohbet geçmişini silmek istediğinizden emin misiniz?",
+        clear_confirm: "Sohbet geçmişini temizlemek istediğinizden emin misiniz?",
         copy: "Kopyala",
         copied: "Kopyalandı",
         share: "Paylaş",
@@ -352,24 +357,24 @@ export const translations: Record<string, any> = {
       },
       settings: {
         title: "Ses Ayarları",
-        voice: "Ses Seçimi",
+        voice: "Ses Seç",
         voice_tooltip: "Bu sesi seçmek için tıklayın",
         speed: "Oynatma Hızı",
-        speed_tooltip: "Okuma hızını ayarlayın",
-        reset: "Sıfırla",
+        speed_tooltip: "Konuşma hızını ayarla",
+        reset: "Varsayılana Sıfırla",
         confirm_reset: "Emin misiniz?",
         close: "Kapat",
         voice_names: {
-          Kore: "Elif",
-          Puck: "Mehmet",
-          Charon: "Mustafa",
-          Fenrir: "Ahmet",
+          Kore: "Ayşe",
+          Puck: "Ahmet",
+          Charon: "Mehmet",
+          Fenrir: "Can",
           Zephyr: "Zeynep"
         }
       },
       modes: {
-        research: "Araştırma (Hassas + Kaynaklar)",
-        deep: "Derin Düşünme (Karmaşık)",
+        research: "Araştırma (Doğru + Kaynaklı)",
+        deep: "Derin Düşünce (Karmaşık)",
         fast: "Hızlı (Kaynaksız)"
       },
       live: {
@@ -381,35 +386,34 @@ export const translations: Record<string, any> = {
         back: "Geri"
       },
       footer: {
-        developed_by: "© 2025 Tüm hakları saklıdır MahdiArts - Tasarım ve Geliştirme Mahdi Baghbanpour tarafından"
+        developed_by: "© 2025 Tüm hakları saklıdır MahdiArts - Tasarım ve Geliştirme: Mahdi Baghbanpour"
       },
       proposal: {
-        header_label: "Araştırma-Teknoloji Proje Teklifi",
         title: "MahdiYar: İslami Yapay Zeka Asistanı",
-        subtitle: "Güvenilir ve otantik cevaplar için RAG mimarisine dayalı",
+        subtitle: "Otantik ve güvenilir cevaplar için RAG mimarisine dayalı",
         executor: "Proje Yürütücüsü: Mahdi Baghbanpour Boroujeni",
         sec1_title: "1. Yönetici Özeti",
-        sec1_text: "'MahdiYar' projesi, dini sorulara doğru, belgeli ve etik cevaplar sağlamak için tasarlanmış bir konuşma yapay zeka sistemidir. Genel LLM'lerin ana zorluğu halüsinasyondur. MahdiYar, cevapları yalnızca kontrollü İslami kaynaklara dayandırarak RAG mimarisi ile bunu çözer.",
-        sec2_title: "2. Giriş ve Problem Tanımı",
-        sec2_text: "Dijital çağda insanlar cevapları çevrimiçi arıyor. Genel sohbet botları hassas dini alanlarda yanlış bilgi vermeye yatkındır.",
-        sec2_problem_label: "Ana Problem:",
-        sec2_problem_text: "Otantik İslami kaynaklara dayalı dini soruları yanıtlamak için güvenilir, belgeli ve etik bir yapay zeka aracının eksikliği.",
+        sec1_text: "'MahdiYar' projesi, dini sorulara doğru, belgeli ve etik cevaplar sağlamak için tasarlanmış bir konuşma yapay zeka sistemidir. Genel LLM'lerin ana zorluğu halüsinasyondur. MahdiYar, RAG mimarisini kullanarak cevapları yalnızca kontrollü İslami kaynaklara dayandırarak bu sorunu çözer.",
+        sec2_title: "2. Giriş ve Sorun Tanımı",
+        sec2_text: "Dijital çağda insanlar cevapları çevrimiçi arıyor. Genel sohbet robotları, hassas dini alanlarda yanlış bilgi vermeye meyillidir.",
+        sec2_problem_label: "Ana Sorun:",
+        sec2_problem_text: "Otantik İslami kaynaklara dayalı dini soruları cevaplamak için güvenilir, belgeli ve etik bir yapay zeka aracının eksikliği.",
         sec3_title: "3. Proje Hedefleri",
-        sec3_main_goal: "Ana Hedef: Alıntılanmış cevaplar sağlayan İslami bir yapay zeka asistanı olan 'MahdiYar'ı geliştirmek.",
+        sec3_main_goal: "Ana Hedef: Kaynaklı cevaplar sağlayan İslami bir yapay zeka asistanı olan 'MahdiYar'ı geliştirmek.",
         sec3_sub_goals: "Alt hedefler:",
-        sec3_list1: "İslami metinlerin vektörleştirilmiş Bilgi Tabanını oluşturmak.",
+        sec3_list1: "İslami metinlerden vektörel bir Bilgi Tabanı oluşturmak.",
         sec3_list2: "RAG mimarisini uygulamak.",
-        sec3_list3: "Alıntı yoluyla cevap doğruluğunu sağlamak.",
+        sec3_list3: "Alıntı yoluyla doğruluğu sağlamak.",
         sec3_list4: "Basit ve erişilebilir bir arayüz sağlamak.",
         sec3_list5: "Teknoloji yoluyla İslami kültürü teşvik etmek.",
         sec5_title: "5. Metodoloji ve Mimari",
-        sec5_text: "Proje, Alım-Artırılmış Üretim (RAG) temelinde uygulanmaktadır.",
-        sec5_diagram_label: "Sistem İş Akış Şeması",
+        sec5_text: "Proje, Geri Getirme-Artırılmış Üretim (RAG) temelinde uygulanmaktadır.",
+        sec5_diagram_label: "Sistem İş Akışı Diyagramı",
         sec5_step1: "Kullanıcı Sorgusu",
         sec5_step2: "Anlamsal Arama",
-        sec5_step3: "Geri Alma",
+        sec5_step3: "Geri Getirme",
         sec5_step4: "LLM Üretimi",
-        sec5_step5: "Alıntılı Yanıt",
+        sec5_step5: "Alıntılı Cevap",
         sec5_label_kb: "İslami Bilgi Tabanı",
         sec5_label_web: "Web Araması (Canlı)",
         sec5_label_rag: "RAG İşleme Motoru"
@@ -421,7 +425,7 @@ export const translations: Record<string, any> = {
       app: {
         title: "MahdiYar",
         subtitle: "Intelligenter religiöser Berater",
-        tagline: "Antworten auf Ihre islamischen Fragen"
+        tagline: "Ihre islamischen Fragen beantwortet"
       },
       nav: {
         chat: "Chat",
@@ -429,6 +433,8 @@ export const translations: Record<string, any> = {
       },
       chat: {
         placeholder: "Stellen Sie Ihre Frage...",
+        search_placeholder: "Gespräch durchsuchen...",
+        no_results: "Keine Ergebnisse gefunden",
         send: "Senden",
         listening: "Zuhören...",
         processing: "Audio wird verarbeitet...",
@@ -437,11 +443,11 @@ export const translations: Record<string, any> = {
         mic_error: "Mikrofonzugriff verweigert."
       },
       messages: {
-        welcome: "Friede sei mit Ihnen. Ich bin MahdiYar, Ihr intelligenter Assistent. Stellen Sie Fragen zu islamischen Lehren, Regeln oder Geschichte, und ich werde unter Verwendung authentischer Quellen antworten.",
+        welcome: "Friede sei mit Ihnen. Ich bin MahdiYar, Ihr intelligenter Assistent. Stellen Sie Fragen zu islamischen Lehren, Urteilen oder Geschichte, und ich werde unter Verwendung authentischer Quellen antworten.",
         error_generic: "Ein Fehler ist aufgetreten",
         error_network: "Leider ist ein Verbindungsfehler aufgetreten. Bitte überprüfen Sie Ihre Internetverbindung.",
         sources: "Verwendete Quellen:",
-        transcription_failed: "Audiotranskription fehlgeschlagen."
+        transcription_failed: "Audio-Transkription fehlgeschlagen."
       },
       actions: {
         start: "Gespräch beginnen",
@@ -455,19 +461,19 @@ export const translations: Record<string, any> = {
         live_chat: "Live-Chat"
       },
       settings: {
-        title: "Audioeinstellungen",
-        voice: "Stimme auswählen",
-        voice_tooltip: "Klicken Sie, um diese Stimme auszuwählen",
+        title: "Audio-Einstellungen",
+        voice: "Stimme wählen",
+        voice_tooltip: "Klicken, um diese Stimme zu wählen",
         speed: "Wiedergabegeschwindigkeit",
-        speed_tooltip: "Wiedergabegeschwindigkeit anpassen",
-        reset: "Zurücksetzen",
+        speed_tooltip: "Sprechgeschwindigkeit anpassen",
+        reset: "Standard zurücksetzen",
         confirm_reset: "Sind Sie sicher?",
         close: "Schließen",
         voice_names: {
           Kore: "Hannah",
-          Puck: "Thomas",
-          Charon: "Lukas",
-          Fenrir: "Max",
+          Puck: "Lukas",
+          Charon: "Max",
+          Fenrir: "Leon",
           Zephyr: "Sophie"
         }
       },
@@ -488,35 +494,34 @@ export const translations: Record<string, any> = {
         developed_by: "© 2025 Alle Rechte vorbehalten MahdiArts - Design und Entwicklung von Mahdi Baghbanpour"
       },
       proposal: {
-        header_label: "Forschungs-Technologie-Projektvorschlag",
         title: "MahdiYar: Islamischer KI-Assistent",
-        subtitle: "Basierend auf RAG-Architektur für authentische und zuverlässige Antworten",
+        subtitle: "Basierend auf der RAG-Architektur für authentische und zuverlässige Antworten",
         executor: "Projektleiter: Mahdi Baghbanpour Boroujeni",
         sec1_title: "1. Zusammenfassung",
-        sec1_text: "Das Projekt 'MahdiYar' ist ein KI-Gesprächssystem, das genaue, dokumentierte und ethische Antworten auf religiöse Fragen liefert. Die Hauptforderung allgemeiner LLMs ist Halluzination. MahdiYar löst dies mit der RAG-Architektur und stützt Antworten ausschließlich auf kontrollierte islamische Quellen.",
+        sec1_text: "Das Projekt 'MahdiYar' ist ein KI-Dialogsystem, das entwickelt wurde, um genaue, dokumentierte und ethische Antworten auf religiöse Fragen zu geben. Die Hauptherausforderung allgemeiner LLMs ist Halluzination. MahdiYar löst dies mit der RAG-Architektur und stützt Antworten ausschließlich auf kontrollierte islamische Quellen.",
         sec2_title: "2. Einführung & Problemstellung",
         sec2_text: "Im digitalen Zeitalter suchen Menschen online nach Antworten. Allgemeine Chatbots neigen dazu, in sensiblen religiösen Bereichen falsche Informationen zu liefern.",
         sec2_problem_label: "Hauptproblem:",
         sec2_problem_text: "Mangel an einem zuverlässigen, dokumentierten und ethischen KI-Tool zur Beantwortung religiöser Fragen auf der Grundlage authentischer islamischer Quellen.",
         sec3_title: "3. Projektziele",
         sec3_main_goal: "Hauptziel: Entwicklung von 'MahdiYar', einem islamischen KI-Assistenten, der zitierte Antworten liefert.",
-        sec3_sub_goals: "Unterziele:",
-        sec3_list1: "Erstellung einer vektorisierten Wissensbasis islamischer Texte.",
+        sec3_sub_goals: "Teilziele:",
+        sec3_list1: "Erstellung einer vektorisierten Wissensdatenbank islamischer Texte.",
         sec3_list2: "Implementierung der RAG-Architektur.",
-        sec3_list3: "Sicherstellung der Genauigkeit durch Zitieren.",
+        sec3_list3: "Sicherstellung der Genauigkeit durch Zitate.",
         sec3_list4: "Bereitstellung einer einfachen, zugänglichen Benutzeroberfläche.",
         sec3_list5: "Förderung der islamischen Kultur durch Technologie.",
         sec5_title: "5. Methodik & Architektur",
-        sec5_text: "Das Projekt basiert auf Retrieval-Augmented Generation (RAG).",
-        sec5_diagram_label: "Systemablaufdiagramm",
+        sec5_text: "Das Projekt wird auf Basis von Retrieval-Augmented Generation (RAG) umgesetzt.",
+        sec5_diagram_label: "System-Workflow-Diagramm",
         sec5_step1: "Benutzeranfrage",
         sec5_step2: "Semantische Suche",
         sec5_step3: "Abruf",
         sec5_step4: "LLM-Generierung",
         sec5_step5: "Zitierte Antwort",
-        sec5_label_kb: "Islamische Wissensbasis",
+        sec5_label_kb: "Islamische Wissensdatenbank",
         sec5_label_web: "Websuche (Live)",
-        sec5_label_rag: "RAG-Verarbeitungsmaschine"
+        sec5_label_rag: "RAG-Verarbeitungs-Engine"
       }
     }
   },
@@ -525,7 +530,7 @@ export const translations: Record<string, any> = {
       app: {
         title: "MahdiYar",
         subtitle: "Conseiller religieux intelligent",
-        tagline: "Réponses à vos questions islamiques"
+        tagline: "Vos questions islamiques répondues"
       },
       nav: {
         chat: "Discussion",
@@ -533,6 +538,8 @@ export const translations: Record<string, any> = {
       },
       chat: {
         placeholder: "Posez votre question...",
+        search_placeholder: "Rechercher dans la conversation...",
+        no_results: "Aucun résultat trouvé",
         send: "Envoyer",
         listening: "Écoute...",
         processing: "Traitement audio...",
@@ -541,43 +548,43 @@ export const translations: Record<string, any> = {
         mic_error: "Accès au microphone refusé."
       },
       messages: {
-        welcome: "Que la paix soit sur vous. Je suis MahdiYar, votre assistant intelligent. Posez n'importe quelle question concernant les enseignements, les règles ou l'histoire islamiques, et je répondrai en utilisant des sources authentiques.",
+        welcome: "Que la paix soit sur vous. Je suis MahdiYar, votre assistant intelligent. Posez n'importe quelle question concernant les enseignements islamiques, les règles ou l'histoire, et je répondrai en utilisant des sources authentiques.",
         error_generic: "Une erreur s'est produite",
         error_network: "Malheureusement, une erreur de connexion s'est produite. Veuillez vérifier votre connexion Internet.",
         sources: "Sources utilisées :",
         transcription_failed: "La transcription audio a échoué."
       },
       actions: {
-        start: "Commencer la conversation",
+        start: "Commencer la discussion",
         clear: "Effacer l'historique",
-        clear_confirm: "Êtes-vous sûr de vouloir effacer l'historique du chat ?",
+        clear_confirm: "Êtes-vous sûr de vouloir effacer l'historique de discussion ?",
         copy: "Copier",
         copied: "Copié",
         share: "Partager",
         share_title: "Réponse de MahdiYar",
-        read_aloud: "Lire à haute voix",
+        read_aloud: "Lire à voix haute",
         live_chat: "Chat en direct"
       },
       settings: {
         title: "Paramètres audio",
-        voice: "Choisir la voix",
+        voice: "Sélectionner la voix",
         voice_tooltip: "Cliquez pour sélectionner cette voix",
         speed: "Vitesse de lecture",
         speed_tooltip: "Ajuster la vitesse de lecture",
-        reset: "Réinitialiser",
-        confirm_reset: "Êtes-vous sûr?",
+        reset: "Rétablir par défaut",
+        confirm_reset: "Êtes-vous sûr ?",
         close: "Fermer",
         voice_names: {
           Kore: "Marie",
           Puck: "Pierre",
-          Charon: "Nicolas",
-          Fenrir: "Louis",
+          Charon: "Louis",
+          Fenrir: "Thomas",
           Zephyr: "Camille"
         }
       },
       modes: {
         research: "Recherche (Précis + Sources)",
-        deep: "Pensée profonde (Complexe)",
+        deep: "Réflexion (Complexe)",
         fast: "Rapide (Sans sources)"
       },
       live: {
@@ -592,14 +599,13 @@ export const translations: Record<string, any> = {
         developed_by: "© 2025 Tous droits réservés MahdiArts - Conçu et développé par Mahdi Baghbanpour"
       },
       proposal: {
-        header_label: "Proposition de projet de recherche technologique",
-        title: "MahdiYar : Assistant IA islamique",
+        title: "MahdiYar : Assistant IA Islamique",
         subtitle: "Basé sur l'architecture RAG pour des réponses authentiques et fiables",
         executor: "Chef de projet : Mahdi Baghbanpour Boroujeni",
         sec1_title: "1. Résumé exécutif",
         sec1_text: "Le projet 'MahdiYar' est un système d'IA conversationnelle conçu pour fournir des réponses précises, documentées et éthiques aux questions religieuses. Le principal défi des LLM généraux est l'hallucination. MahdiYar résout ce problème en utilisant l'architecture RAG, basant les réponses uniquement sur des sources islamiques contrôlées.",
         sec2_title: "2. Introduction et énoncé du problème",
-        sec2_text: "À l'ère numérique, les gens cherchent des réponses en ligne. Les chatbots généraux sont susceptibles de fournir des informations incorrectes dans les domaines religieux sensibles.",
+        sec2_text: "À l'ère numérique, les gens cherchent des réponses en ligne. Les chatbots généraux sont enclins à fournir des informations incorrectes dans les domaines religieux sensibles.",
         sec2_problem_label: "Problème principal :",
         sec2_problem_text: "Manque d'un outil d'IA fiable, documenté et éthique pour répondre aux questions religieuses basées sur des sources islamiques authentiques.",
         sec3_title: "3. Objectifs du projet",
@@ -607,7 +613,7 @@ export const translations: Record<string, any> = {
         sec3_sub_goals: "Sous-objectifs :",
         sec3_list1: "Création d'une base de connaissances vectorisée de textes islamiques.",
         sec3_list2: "Mise en œuvre de l'architecture RAG.",
-        sec3_list3: "Assurer la précision par la citation.",
+        sec3_list3: "Garantir l'exactitude via la citation.",
         sec3_list4: "Fournir une interface utilisateur simple et accessible.",
         sec3_list5: "Promouvoir la culture islamique via la technologie.",
         sec5_title: "5. Méthodologie et architecture",
@@ -629,14 +635,16 @@ export const translations: Record<string, any> = {
       app: {
         title: "MahdiYar",
         subtitle: "Asesor Religioso Inteligente",
-        tagline: "Respuestas a tus preguntas islámicas"
+        tagline: "Tus preguntas islámicas respondidas"
       },
       nav: {
         chat: "Chat",
-        proposal: "Sobre el proyecto"
+        proposal: "Sobre el Proyecto"
       },
       chat: {
         placeholder: "Haz tu pregunta...",
+        search_placeholder: "Buscar en la conversación...",
+        no_results: "No se encontraron resultados",
         send: "Enviar",
         listening: "Escuchando...",
         processing: "Procesando audio...",
@@ -645,16 +653,16 @@ export const translations: Record<string, any> = {
         mic_error: "Acceso al micrófono denegado."
       },
       messages: {
-        welcome: "La paz sea contigo. Soy MahdiYar, tu asistente inteligente. Haz cualquier pregunta sobre enseñanzas, normas o historia islámicas, y responderé utilizando fuentes auténticas.",
+        welcome: "La paz sea contigo. Soy MahdiYar, tu asistente inteligente. Haz cualquier pregunta sobre enseñanzas islámicas, normas o historia, y responderé utilizando fuentes auténticas.",
         error_generic: "Ocurrió un error",
-        error_network: "Desafortunadamente, ocurrió un error de conexión. Por favor revisa tu conexión a internet.",
+        error_network: "Desafortunadamente, ocurrió un error de conexión. Por favor verifica tu conexión a internet.",
         sources: "Fuentes utilizadas:",
         transcription_failed: "Falló la transcripción de audio."
       },
       actions: {
         start: "Iniciar conversación",
         clear: "Borrar historial",
-        clear_confirm: "¿Estás seguro de que quieres borrar el historial del chat?",
+        clear_confirm: "¿Estás seguro de que quieres borrar el historial de chat?",
         copy: "Copiar",
         copied: "Copiado",
         share: "Compartir",
@@ -663,20 +671,20 @@ export const translations: Record<string, any> = {
         live_chat: "Chat en vivo"
       },
       settings: {
-        title: "Configuración de audio",
+        title: "Ajustes de audio",
         voice: "Seleccionar voz",
-        voice_tooltip: "Haga clic para seleccionar esta voz",
+        voice_tooltip: "Haz clic para seleccionar esta voz",
         speed: "Velocidad de reproducción",
-        speed_tooltip: "Ajustar la velocidad de lectura",
-        reset: "Restablecer",
+        speed_tooltip: "Ajustar la velocidad del habla",
+        reset: "Restablecer predeterminado",
         confirm_reset: "¿Estás seguro?",
         close: "Cerrar",
         voice_names: {
-          Kore: "Sofia",
-          Puck: "Mateo",
-          Charon: "Alejandro",
-          Fenrir: "Carlos",
-          Zephyr: "Maria"
+          Kore: "María",
+          Puck: "Juan",
+          Charon: "Carlos",
+          Fenrir: "Luis",
+          Zephyr: "Ana"
         }
       },
       modes: {
@@ -690,16 +698,15 @@ export const translations: Record<string, any> = {
         listening: "Escuchando... Por favor habla.",
         wait: "Por favor espera",
         error: "Error de conexión",
-        back: "Atrás"
+        back: "Volver"
       },
       footer: {
         developed_by: "© 2025 Todos los derechos reservados MahdiArts - Diseñado y desarrollado por Mahdi Baghbanpour"
       },
       proposal: {
-        header_label: "Propuesta de Proyecto de Investigación Tecnológica",
-        title: "MahdiYar: Asistente de IA Islámica",
+        title: "MahdiYar: Asistente de IA Islámico",
         subtitle: "Basado en arquitectura RAG para respuestas auténticas y confiables",
-        executor: "Ejecutor del proyecto: Mahdi Baghbanpour Boroujeni",
+        executor: "Ejecutor del Proyecto: Mahdi Baghbanpour Boroujeni",
         sec1_title: "1. Resumen Ejecutivo",
         sec1_text: "El proyecto 'MahdiYar' es un sistema de IA conversacional diseñado para proporcionar respuestas precisas, documentadas y éticas a preguntas religiosas. El principal desafío de los LLM generales es la alucinación. MahdiYar resuelve esto utilizando la arquitectura RAG, basando las respuestas únicamente en fuentes islámicas controladas.",
         sec2_title: "2. Introducción y Planteamiento del Problema",
@@ -707,10 +714,10 @@ export const translations: Record<string, any> = {
         sec2_problem_label: "Problema Principal:",
         sec2_problem_text: "Falta de una herramienta de IA confiable, documentada y ética para responder preguntas religiosas basadas en fuentes islámicas auténticas.",
         sec3_title: "3. Objetivos del Proyecto",
-        sec3_main_goal: "Objetivo Principal: Desarrollar 'MahdiYar', un asistente de IA islámica que proporciona respuestas citados.",
+        sec3_main_goal: "Objetivo Principal: Desarrollar 'MahdiYar', un asistente de IA islámico que proporcione respuestas citadas.",
         sec3_sub_goals: "Sub-objetivos:",
-        sec3_list1: "Creación de una Base de Conocimiento vectorizada de textos islámicos.",
-        sec3_list2: "Implementación de arquitectura RAG.",
+        sec3_list1: "Crear una Base de Conocimiento vectorizada de textos islámicos.",
+        sec3_list2: "Implementar arquitectura RAG.",
         sec3_list3: "Asegurar la precisión mediante citas.",
         sec3_list4: "Proporcionar una interfaz de usuario simple y accesible.",
         sec3_list5: "Promover la cultura islámica a través de la tecnología.",
@@ -722,17 +729,17 @@ export const translations: Record<string, any> = {
         sec5_step3: "Recuperación",
         sec5_step4: "Generación LLM",
         sec5_step5: "Respuesta Citada",
-        sec5_label_kb: "Base de conocimiento islámica",
-        sec5_label_web: "Búsqueda web (En vivo)",
-        sec5_label_rag: "Motor de procesamiento RAG"
+        sec5_label_kb: "Base de Conocimiento Islámica",
+        sec5_label_web: "Búsqueda Web (En vivo)",
+        sec5_label_rag: "Motor de Procesamiento RAG"
       }
     }
   },
   ru: {
     mahdiyar: {
       app: {
-        title: "MahdiYar",
-        subtitle: "Умный религиозный консультант",
+        title: "МахдиЯр",
+        subtitle: "Умный религиозный советник",
         tagline: "Ответы на ваши исламские вопросы"
       },
       nav: {
@@ -741,6 +748,8 @@ export const translations: Record<string, any> = {
       },
       chat: {
         placeholder: "Задайте свой вопрос...",
+        search_placeholder: "Поиск в беседе...",
+        no_results: "Результатов не найдено",
         send: "Отправить",
         listening: "Слушаю...",
         processing: "Обработка аудио...",
@@ -749,21 +758,21 @@ export const translations: Record<string, any> = {
         mic_error: "Доступ к микрофону запрещен."
       },
       messages: {
-        welcome: "Мир вам. Я MahdiYar, ваш умный помощник. Задавайте любые вопросы об исламских учениях, правилах или истории, и я отвечу, используя достоверные источники.",
+        welcome: "Мир вам. Я МахдиЯр, ваш умный помощник. Задавайте любые вопросы об исламских учениях, правилах или истории, и я отвечу, используя достоверные источники.",
         error_generic: "Произошла ошибка",
         error_network: "К сожалению, произошла ошибка подключения. Пожалуйста, проверьте подключение к Интернету.",
         sources: "Использованные источники:",
         transcription_failed: "Ошибка транскрипции аудио."
       },
       actions: {
-        start: "Начать разговор",
+        start: "Начать беседу",
         clear: "Очистить историю",
         clear_confirm: "Вы уверены, что хотите очистить историю чата?",
         copy: "Копировать",
         copied: "Скопировано",
         share: "Поделиться",
-        share_title: "Ответ MahdiYar",
-        read_aloud: "Прочитать вслух",
+        share_title: "Ответ МахдиЯра",
+        read_aloud: "Читать вслух",
         live_chat: "Живой чат"
       },
       settings: {
@@ -771,56 +780,55 @@ export const translations: Record<string, any> = {
         voice: "Выбрать голос",
         voice_tooltip: "Нажмите, чтобы выбрать этот голос",
         speed: "Скорость воспроизведения",
-        speed_tooltip: "Настройка скорости чтения",
-        reset: "Сбросить",
+        speed_tooltip: "Регулировка скорости речи",
+        reset: "Сброс по умолчанию",
         confirm_reset: "Вы уверены?",
         close: "Закрыть",
         voice_names: {
-          Kore: "Елена",
+          Kore: "Анна",
           Puck: "Иван",
           Charon: "Дмитрий",
-          Fenrir: "Сергей",
-          Zephyr: "Анна"
+          Fenrir: "Алексей",
+          Zephyr: "Мария"
         }
       },
       modes: {
         research: "Исследование (Точно + Источники)",
-        deep: "Глубокое мышление (Сложно)",
+        deep: "Глубокое мышление (Сложное)",
         fast: "Быстро (Без источников)"
       },
       live: {
         connecting: "Подключение...",
-        connected: "Живой чат с MahdiYar",
+        connected: "Живой чат с МахдиЯром",
         listening: "Слушаю... Пожалуйста, говорите.",
         wait: "Пожалуйста, подождите",
         error: "Ошибка подключения",
         back: "Назад"
       },
       footer: {
-        developed_by: "© 2025 Все права защищены MahdiArts - Дизайн и разработка Mahdi Baghbanpour"
+        developed_by: "© 2025 Все права защищены MahdiArts - Дизайн и разработка: Махди Багбанпур"
       },
       proposal: {
-        header_label: "Предложение по научно-техническому проекту",
-        title: "MahdiYar: Исламский ИИ-ассистент",
-        subtitle: "Основан на архитектуре RAG для достоверных и надежных ответов",
-        executor: "Исполнитель проекта: Mahdi Baghbanpour Boroujeni",
+        title: "МахдиЯр: Исламский ИИ-помощник",
+        subtitle: "На основе архитектуры RAG для достоверных и надежных ответов",
+        executor: "Исполнитель проекта: Махди Багбанпур Боруджени",
         sec1_title: "1. Резюме",
-        sec1_text: "Проект 'MahdiYar' - это разговорная система ИИ, предназначенная для предоставления точных, документированных и этичных ответов на религиозные вопросы. Основной проблемой общих LLM являются галлюцинации. MahdiYar решает эту проблему с помощью архитектуры RAG, основывая ответы исключительно на контролируемых исламских источниках.",
+        sec1_text: "Проект «МахдиЯр» — это разговорная система ИИ, разработанная для предоставления точных, документированных и этичных ответов на религиозные вопросы. Основная проблема общих LLM — галлюцинации. МахдиЯр решает эту проблему, используя архитектуру RAG, основывая ответы исключительно на контролируемых исламских источниках.",
         sec2_title: "2. Введение и постановка проблемы",
         sec2_text: "В цифровую эпоху люди ищут ответы в Интернете. Общие чат-боты склонны предоставлять неверную информацию в чувствительных религиозных областях.",
         sec2_problem_label: "Основная проблема:",
         sec2_problem_text: "Отсутствие надежного, документированного и этичного инструмента ИИ для ответов на религиозные вопросы на основе достоверных исламских источников.",
         sec3_title: "3. Цели проекта",
-        sec3_main_goal: "Главная цель: Разработка 'MahdiYar', исламского ИИ-помощника, предоставляющего цитируемые ответы.",
+        sec3_main_goal: "Основная цель: Разработка «МахдиЯра», исламского ИИ-помощника, предоставляющего цитируемые ответы.",
         sec3_sub_goals: "Подцели:",
         sec3_list1: "Создание векторизованной базы знаний исламских текстов.",
         sec3_list2: "Внедрение архитектуры RAG.",
-        sec3_list3: "Обеспечение точности с помощью цитирования.",
-        sec3_list4: "Предоставление простого доступного интерфейса.",
-        sec3_list5: "Продвижение исламской культуры с помощью технологий.",
+        sec3_list3: "Обеспечение точности через цитирование.",
+        sec3_list4: "Предоставление простого и доступного интерфейса.",
+        sec3_list5: "Продвижение исламской культуры через технологии.",
         sec5_title: "5. Методология и архитектура",
-        sec5_text: "Проект реализован на основе Retrieval-Augmented Generation (RAG).",
-        sec5_diagram_label: "Схема рабочего процесса системы",
+        sec5_text: "Проект реализован на основе генерации с дополненной выборкой (RAG).",
+        sec5_diagram_label: "Диаграмма рабочего процесса системы",
         sec5_step1: "Запрос пользователя",
         sec5_step2: "Семантический поиск",
         sec5_step3: "Извлечение",
@@ -828,7 +836,7 @@ export const translations: Record<string, any> = {
         sec5_step5: "Цитируемый ответ",
         sec5_label_kb: "Исламская база знаний",
         sec5_label_web: "Веб-поиск (Живой)",
-        sec5_label_rag: "Двигатель обработки RAG"
+        sec5_label_rag: "Движок обработки RAG"
       }
     }
   },
@@ -837,25 +845,27 @@ export const translations: Record<string, any> = {
       app: {
         title: "MahdiYar",
         subtitle: "智能宗教顾问",
-        tagline: "解答您的伊斯兰问题"
+        tagline: "回答您的伊斯兰问题"
       },
       nav: {
         chat: "聊天",
         proposal: "关于项目"
       },
       chat: {
-        placeholder: "请提出您的问题...",
+        placeholder: "提出您的问题...",
+        search_placeholder: "搜索对话...",
+        no_results: "未找到结果",
         send: "发送",
         listening: "正在聆听...",
-        processing: "正在处理音频...",
+        processing: "处理音频...",
         thinking: "深度思考中...",
         writing: "正在输入...",
         mic_error: "麦克风访问被拒绝。"
       },
       messages: {
-        welcome: "祝你平安。我是 MahdiYar，您的智能助手。请提出任何关于伊斯兰教义、规则或历史的问题，我将使用可靠来源进行回答。",
+        welcome: "愿和平降临于你。我是 MahdiYar，您的智能助手。询问任何关于伊斯兰教义、律法或历史的问题，我将使用权威来源回答。",
         error_generic: "发生错误",
-        error_network: "很抱歉，发生连接错误。请检查您的互联网连接。",
+        error_network: "遗憾的是，发生了连接错误。请检查您的互联网连接。",
         sources: "使用的来源：",
         transcription_failed: "音频转录失败。"
       },
@@ -872,25 +882,25 @@ export const translations: Record<string, any> = {
       },
       settings: {
         title: "音频设置",
-        voice: "选择语音",
-        voice_tooltip: "点击选择此语音",
+        voice: "选择声音",
+        voice_tooltip: "点击选择此声音",
         speed: "播放速度",
-        speed_tooltip: "调整朗读速度",
-        reset: "重置",
-        confirm_reset: "你确定吗？",
+        speed_tooltip: "调整语音播放速度",
+        reset: "重置默认",
+        confirm_reset: "您确定吗？",
         close: "关闭",
         voice_names: {
-          Kore: "李娜",
-          Puck: "王伟",
-          Charon: "李伟",
-          Fenrir: "张伟",
-          Zephyr: "刘芳"
+          Kore: "敏 (Min)",
+          Puck: "伟 (Wei)",
+          Charon: "强 (Qiang)",
+          Fenrir: "磊 (Lei)",
+          Zephyr: "娜 (Na)"
         }
       },
       modes: {
-        research: "研究（准确 + 来源）",
-        deep: "深度思考（复杂）",
-        fast: "快速（无来源）"
+        research: "研究 (准确 + 来源)",
+        deep: "深度思考 (复杂)",
+        fast: "快速 (无来源)"
       },
       live: {
         connecting: "正在连接...",
@@ -901,37 +911,36 @@ export const translations: Record<string, any> = {
         back: "返回"
       },
       footer: {
-        developed_by: "© 2025 保留所有权利 MahdiArts - 由 Mahdi Baghbanpour 设计和开发"
+        developed_by: "© 2025 版权所有 MahdiArts - 设计与开发：Mahdi Baghbanpour"
       },
       proposal: {
-        header_label: "研究技术项目提案",
         title: "MahdiYar：伊斯兰人工智能助手",
         subtitle: "基于 RAG 架构，提供真实可靠的答案",
         executor: "项目执行人：Mahdi Baghbanpour Boroujeni",
         sec1_title: "1. 执行摘要",
-        sec1_text: "“MahdiYar”项目是一个对话式人工智能系统，旨在为宗教问题提供准确、有据可查且合乎道德的答案。通用大语言模型的主要挑战是幻觉。MahdiYar 使用 RAG 架构解决了这个问题，将答案完全建立在受控的伊斯兰来源之上。",
+        sec1_text: "‘MahdiYar’项目是一个对话式人工智能系统，旨在为宗教问题提供准确、有据可查且合乎道德的答案。通用 LLM 的主要挑战是幻觉。MahdiYar 利用 RAG 架构解决这一问题，仅根据受控的伊斯兰来源提供答案。",
         sec2_title: "2. 介绍与问题陈述",
-        sec2_text: "在数字时代，人们在网上寻找答案。通用聊天机器人在敏感的宗教领域容易提供错误信息。",
+        sec2_text: "在数字时代，人们在线寻求答案。通用聊天机器人在敏感的宗教领域容易提供错误信息。",
         sec2_problem_label: "主要问题：",
-        sec2_problem_text: "缺乏一个可靠、有据可查且合乎道德的人工智能工具来根据真实的伊斯兰来源回答宗教问题。",
+        sec2_problem_text: "缺乏可靠、有据可查且合乎道德的 AI 工具来根据权威伊斯兰来源回答宗教问题。",
         sec3_title: "3. 项目目标",
-        sec3_main_goal: "主要目标：开发“MahdiYar”，一个提供引用答案的伊斯兰人工智能助手。",
+        sec3_main_goal: "主要目标：开发‘MahdiYar’，一个提供引用答案的伊斯兰 AI 助手。",
         sec3_sub_goals: "子目标：",
         sec3_list1: "创建伊斯兰文本的矢量化知识库。",
         sec3_list2: "实施 RAG 架构。",
         sec3_list3: "通过引用确保准确性。",
         sec3_list4: "提供简单易用的用户界面。",
-        sec3_list5: "通过技术弘扬伊斯兰文化。",
-        sec5_title: "5. 方法与架构",
-        sec5_text: "该项目基于检索增强生成（RAG）实施。",
-        sec5_diagram_label: "系统工作流程图",
+        sec3_list5: "通过技术推广伊斯兰文化。",
+        sec5_title: "5. 方法论与架构",
+        sec5_text: "该项目基于检索增强生成 (RAG) 实施。",
+        sec5_diagram_label: "系统工作流图",
         sec5_step1: "用户查询",
         sec5_step2: "语义搜索",
         sec5_step3: "检索",
-        sec5_step4: "大语言模型生成",
-        sec5_step5: "引用回复",
+        sec5_step4: "LLM 生成",
+        sec5_step5: "引用回答",
         sec5_label_kb: "伊斯兰知识库",
-        sec5_label_web: "网络搜索（实时）",
+        sec5_label_web: "网络搜索 (实时)",
         sec5_label_rag: "RAG 处理引擎"
       }
     }
@@ -940,7 +949,7 @@ export const translations: Record<string, any> = {
     mahdiyar: {
       app: {
         title: "MahdiYar",
-        subtitle: "Consulente Religioso Intelligente",
+        subtitle: "Consulente religioso intelligente",
         tagline: "Risposte alle tue domande islamiche"
       },
       nav: {
@@ -949,17 +958,19 @@ export const translations: Record<string, any> = {
       },
       chat: {
         placeholder: "Fai la tua domanda...",
+        search_placeholder: "Cerca nella conversazione...",
+        no_results: "Nessun risultato trovato",
         send: "Invia",
-        listening: "In ascolto...",
+        listening: "Ascolto...",
         processing: "Elaborazione audio...",
         thinking: "Pensiero profondo...",
         writing: "Scrivendo...",
         mic_error: "Accesso al microfono negato."
       },
       messages: {
-        welcome: "La pace sia con te. Sono MahdiYar, il tuo assistente intelligente. Fai qualsiasi domanda su insegnamenti, regole o storia islamica e risponderò utilizzando fonti autentiche.",
+        welcome: "La pace sia con te. Sono MahdiYar, il tuo assistente intelligente. Fai qualsiasi domanda su insegnamenti islamici, regole o storia, e risponderò utilizzando fonti autentiche.",
         error_generic: "Si è verificato un errore",
-        error_network: "Purtroppo si è verificato un errore di connessione. Controlla la tua connessione Internet.",
+        error_network: "Sfortunatamente, si è verificato un errore di connessione. Controlla la tua connessione internet.",
         sources: "Fonti utilizzate:",
         transcription_failed: "Trascrizione audio fallita."
       },
@@ -979,15 +990,15 @@ export const translations: Record<string, any> = {
         voice: "Seleziona voce",
         voice_tooltip: "Clicca per selezionare questa voce",
         speed: "Velocità di riproduzione",
-        speed_tooltip: "Regola la velocità di lettura",
-        reset: "Ripristina",
+        speed_tooltip: "Regola la velocità del parlato",
+        reset: "Ripristina predefinito",
         confirm_reset: "Sei sicuro?",
         close: "Chiudi",
         voice_names: {
-          Kore: "Giulia",
+          Kore: "Maria",
           Puck: "Marco",
-          Charon: "Alessandro",
-          Fenrir: "Leonardo",
+          Charon: "Luigi",
+          Fenrir: "Paolo",
           Zephyr: "Sofia"
         }
       },
@@ -999,7 +1010,7 @@ export const translations: Record<string, any> = {
       live: {
         connecting: "Connessione...",
         connected: "Chat dal vivo con MahdiYar",
-        listening: "In ascolto... Per favore parla.",
+        listening: "Ascolto... Per favore parla.",
         wait: "Attendere prego",
         error: "Errore di connessione",
         back: "Indietro"
@@ -1008,34 +1019,33 @@ export const translations: Record<string, any> = {
         developed_by: "© 2025 Tutti i diritti riservati MahdiArts - Progettato e sviluppato da Mahdi Baghbanpour"
       },
       proposal: {
-        header_label: "Proposta di Progetto di Ricerca-Tecnologica",
-        title: "MahdiYar: Assistente IA Islamico",
+        title: "MahdiYar: Assistente AI Islamico",
         subtitle: "Basato sull'architettura RAG per risposte autentiche e affidabili",
         executor: "Esecutore del progetto: Mahdi Baghbanpour Boroujeni",
-        sec1_title: "1. Riepilogo Esecutivo",
-        sec1_text: "Il progetto 'MahdiYar' è un sistema di IA conversazionale progettato per fornire risposte accurate, documentate ed etiche a domande religiose. La sfida principale degli LLM generali è l'allucinazione. MahdiYar risolve questo problema utilizzando l'architettura RAG, basando le risposte esclusivamente su fonti islamiche controllate.",
-        sec2_title: "2. Introduzione e Dichiarazione del Problema",
+        sec1_title: "1. Riepilogo esecutivo",
+        sec1_text: "Il progetto 'MahdiYar' è un sistema di intelligenza artificiale conversazionale progettato per fornire risposte precise, documentate ed etiche a domande religiose. La sfida principale degli LLM generali è l'allucinazione. MahdiYar risolve questo problema utilizzando l'architettura RAG, basando le risposte esclusivamente su fonti islamiche controllate.",
+        sec2_title: "2. Introduzione e dichiarazione del problema",
         sec2_text: "Nell'era digitale, le persone cercano risposte online. I chatbot generali sono inclini a fornire informazioni errate in aree religiose sensibili.",
-        sec2_problem_label: "Problema Principale:",
-        sec2_problem_text: "Mancanza di uno strumento IA affidabile, documentato ed etico per rispondere a domande religiose basate su fonti islamiche autentiche.",
-        sec3_title: "3. Obiettivi del Progetto",
-        sec3_main_goal: "Obiettivo Principale: Sviluppare 'MahdiYar', un assistente IA islamico che fornisce risposte citate.",
+        sec2_problem_label: "Problema principale:",
+        sec2_problem_text: "Mancanza di uno strumento di intelligenza artificiale affidabile, documentato ed etico per rispondere a domande religiose basate su fonti islamiche autentiche.",
+        sec3_title: "3. Obiettivi del progetto",
+        sec3_main_goal: "Obiettivo principale: Sviluppare 'MahdiYar', un assistente AI islamico che fornisce risposte citate.",
         sec3_sub_goals: "Sotto-obiettivi:",
-        sec3_list1: "Creazione di una Base di Conoscenza vettorizzata di testi islamici.",
+        sec3_list1: "Creazione di una Knowledge Base vettorizzata di testi islamici.",
         sec3_list2: "Implementazione dell'architettura RAG.",
         sec3_list3: "Garantire l'accuratezza tramite citazione.",
         sec3_list4: "Fornire un'interfaccia utente semplice e accessibile.",
         sec3_list5: "Promuovere la cultura islamica attraverso la tecnologia.",
-        sec5_title: "5. Metodologia e Architettura",
-        sec5_text: "Il progetto è implementato sulla base della Generazione Aumentada dal Recupero (RAG).",
-        sec5_diagram_label: "Diagramma del Flusso di Lavoro del Sistema",
-        sec5_step1: "Query Utente",
-        sec5_step2: "Ricerca Semantica",
+        sec5_title: "5. Metodologia e architettura",
+        sec5_text: "Il progetto è implementato sulla base della Generazione Aumentata dal Recupero (RAG).",
+        sec5_diagram_label: "Diagramma del flusso di lavoro del sistema",
+        sec5_step1: "Query utente",
+        sec5_step2: "Ricerca semantica",
         sec5_step3: "Recupero",
         sec5_step4: "Generazione LLM",
-        sec5_step5: "Risposta Citata",
-        sec5_label_kb: "Base di conoscenza islamica",
-        sec5_label_web: "Ricerca web (Live)",
+        sec5_step5: "Risposta citata",
+        sec5_label_kb: "Knowledge Base Islamica",
+        sec5_label_web: "Ricerca Web (Dal vivo)",
         sec5_label_rag: "Motore di elaborazione RAG"
       }
     }

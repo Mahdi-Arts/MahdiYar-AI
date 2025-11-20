@@ -1,7 +1,9 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import { AppView } from '../types';
-import { BookOpen, MessageSquare, Info, Languages } from 'lucide-react';
+import { BookOpen, MessageSquare, Info, Languages, Moon, Sun } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -11,6 +13,7 @@ interface LayoutProps {
 
 export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewChange }) => {
   const { t, language, setLanguage, dir } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement>(null);
 
@@ -46,18 +49,18 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 relative overflow-hidden" dir={dir}>
+    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900 relative overflow-hidden transition-colors duration-300" dir={dir}>
       {/* Islamic Pattern Background Overlay */}
       <div className="absolute inset-0 opacity-5 pointer-events-none" 
            style={{ backgroundImage: 'radial-gradient(#0d4a3b 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
       </div>
 
       {/* Header */}
-      <header className="bg-islamic-dark text-white shadow-lg z-10 sticky top-0">
+      <header className="bg-islamic-dark text-white shadow-lg z-10 sticky top-0 border-b border-white/10">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => onViewChange('chat')}>
-            <div className="w-10 h-10 bg-islamic-gold rounded-full flex items-center justify-center shadow-md border-2 border-white/20">
-              <BookOpen size={20} className="text-islamic-dark" />
+            <div className="w-10 h-10 bg-islamic-gold rounded-full flex items-center justify-center shadow-md border-2 border-white/20 text-islamic-dark">
+              <BookOpen size={20} />
             </div>
             <div>
               <h1 className="font-bold text-xl leading-none">{t('mahdiyar.app.title')}</h1>
@@ -65,7 +68,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
             </div>
           </div>
 
-          <div className="flex items-center gap-2 md:gap-4">
+          <div className="flex items-center gap-2 md:gap-3">
             <nav className="flex gap-1 md:gap-2">
               <button
                 onClick={() => onViewChange('chat')}
@@ -87,6 +90,15 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
               </button>
             </nav>
 
+            {/* Theme Toggle */}
+            <button
+                onClick={toggleTheme}
+                className="p-2 rounded-lg hover:bg-white/10 transition-colors text-islamic-gold"
+                title="Toggle Dark Mode"
+            >
+                {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+            </button>
+
             {/* Language Selector */}
             <div className="relative" ref={langMenuRef}>
                <button 
@@ -98,12 +110,12 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
                </button>
                
                {isLangMenuOpen && (
-                 <div className={`absolute top-full ${dir === 'rtl' ? 'left-0' : 'right-0'} mt-1 w-32 bg-white text-gray-800 rounded-lg shadow-xl border border-gray-100 max-h-64 overflow-y-auto z-50 animate-in fade-in zoom-in-95 duration-200`}>
+                 <div className={`absolute top-full ${dir === 'rtl' ? 'left-0' : 'right-0'} mt-1 w-32 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded-lg shadow-xl border border-gray-100 dark:border-gray-700 max-h-64 overflow-y-auto z-50 animate-in fade-in zoom-in-95 duration-200`}>
                     {supportedLanguages.map((lang) => (
                       <button
                         key={lang.code}
                         onClick={() => handleLanguageSelect(lang.code)}
-                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 transition-colors ${language === lang.code ? 'text-islamic-dark font-bold bg-gray-50' : ''}`}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${language === lang.code ? 'text-islamic-dark dark:text-islamic-gold font-bold bg-gray-50 dark:bg-gray-700' : ''}`}
                       >
                         {lang.label}
                       </button>
@@ -121,7 +133,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
       </main>
 
       {/* Footer */}
-      <footer className="bg-white border-t py-4 text-center text-gray-500 text-sm" dir="ltr">
+      <footer className="bg-white dark:bg-gray-800 border-t dark:border-gray-700 py-4 text-center text-gray-500 dark:text-gray-400 text-sm transition-colors" dir="ltr">
         <p>{t('mahdiyar.footer.developed_by')}</p>
       </footer>
     </div>

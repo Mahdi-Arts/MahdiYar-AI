@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Message, VoiceSettings } from '../types';
 import { User, Bot, ExternalLink, Book, Volume2, Loader2, Share2 } from 'lucide-react';
@@ -7,9 +8,10 @@ import { useLanguage } from '../contexts/LanguageContext';
 interface MessageBubbleProps {
   message: Message;
   voiceSettings?: VoiceSettings;
+  highlightTerm?: string;
 }
 
-export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSettings = { name: 'Kore', speed: 1.0 } }) => {
+export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSettings = { name: 'Kore', speed: 1.0 }, highlightTerm = '' }) => {
   const { t } = useLanguage();
   const isUser = message.role === 'user';
   const [isPlaying, setIsPlaying] = useState(false);
@@ -25,14 +27,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSett
         const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
         const audioContext = new AudioContextClass({ sampleRate: 24000 });
         
-        // Manually decode raw PCM data (16-bit signed integer, 24kHz, mono)
-        // The Gemini API returns raw PCM bytes, not a standard container like WAV/MP3.
-        // audioContext.decodeAudioData fails on raw PCM, so we convert manually.
         const pcm16 = new Int16Array(rawPcmBuffer);
         const float32 = new Float32Array(pcm16.length);
         
         for (let i = 0; i < pcm16.length; i++) {
-            // Normalize Int16 (-32768 to 32767) to Float32 (-1.0 to 1.0)
             float32[i] = pcm16[i] / 32768.0;
         }
         
@@ -42,7 +40,6 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSett
         const source = audioContext.createBufferSource();
         source.buffer = buffer;
         
-        // Apply playback speed
         if (voiceSettings?.speed) {
           source.playbackRate.value = voiceSettings.speed;
         }
@@ -76,7 +73,6 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSett
         console.error('Share failed', err);
       }
     } else {
-       // Fallback to clipboard if share API is not available
        try {
           await navigator.clipboard.writeText(message.text);
           alert(t('mahdiyar.actions.copied'));
@@ -86,6 +82,23 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSett
     }
   };
 
+  const escapeRegExp = (string: string) => {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  };
+
+  const renderHighlightedText = (text: string, term: string) => {
+    if (!term.trim()) return text;
+    
+    const escapedTerm = escapeRegExp(term);
+    const parts = text.split(new RegExp(`(${escapedTerm})`, 'gi'));
+    
+    return parts.map((part, i) => 
+        part.toLowerCase() === term.toLowerCase() ? 
+            <mark key={i} className="bg-yellow-200 dark:bg-yellow-600/50 dark:text-white rounded px-0.5 text-inherit">{part}</mark> : 
+            part
+    );
+  };
+
   return (
     <div className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-2 duration-300`}>
       <div className={`flex max-w-[90%] md:max-w-[80%] gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
@@ -93,26 +106,28 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSett
         {/* Avatar */}
         <div className={`w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm mt-1 transition-all duration-300 ${
           isUser 
-            ? 'bg-gray-100 text-gray-500 border border-gray-200' 
+            ? 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-gray-600' 
             : 'bg-islamic-dark text-islamic-gold border-2 border-islamic-gold/20 ring-2 ring-islamic-light/10'
         }`}>
           {isUser ? <User size={18} strokeWidth={2} /> : <Bot size={20} strokeWidth={2} />}
         </div>
 
         <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
-          <div className={`px-4 py-3 rounded-2xl shadow-sm text-sm md:text-base leading-relaxed ${
+          <div className={`px-4 py-3 rounded-2xl shadow-sm text-sm md:text-base leading-relaxed transition-colors ${
             isUser 
               ? 'bg-islamic-light text-white rounded-tr-none' 
               : message.isError 
-                ? 'bg-red-50 text-red-800 border border-red-100 rounded-tl-none'
-                : 'bg-white text-gray-800 border border-gray-100 rounded-tl-none'
+                ? 'bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-200 border border-red-100 dark:border-red-900/30 rounded-tl-none'
+                : 'bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 border border-gray-100 dark:border-gray-600 rounded-tl-none'
           }`}>
-            <p className="whitespace-pre-wrap">{message.text}</p>
+            <p className="whitespace-pre-wrap">
+                {renderHighlightedText(message.text, highlightTerm)}
+            </p>
             
             {/* Sources */}
             {!isUser && message.sources && message.sources.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-gray-100">
-                <p className="text-xs font-bold text-gray-500 mb-2 flex items-center gap-1">
+              <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-600">
+                <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1">
                    <Book size={12} /> {t('mahdiyar.messages.sources')}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -122,10 +137,12 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSett
                       href={source.uri}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1 text-xs bg-gray-50 hover:bg-gray-100 text-islamic-dark border border-gray-200 px-2 py-1 rounded-md transition-colors truncate max-w-[200px]"
+                      className="flex items-center gap-1 text-xs bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-600 text-islamic-dark dark:text-islamic-gold border border-gray-200 dark:border-gray-500 px-2 py-1 rounded-md transition-colors truncate max-w-[200px]"
                     >
                       <ExternalLink size={10} />
-                      <span className="truncate">{source.title}</span>
+                      <span className="truncate">
+                        {renderHighlightedText(source.title, highlightTerm)}
+                      </span>
                     </a>
                   ))}
                 </div>
@@ -139,7 +156,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSett
                 <button 
                   onClick={handlePlayAudio}
                   disabled={isLoadingAudio}
-                  className={`p-1.5 rounded-full hover:bg-gray-100 transition-colors text-gray-400 hover:text-islamic-dark ${isPlaying ? 'text-islamic-gold animate-pulse' : ''}`}
+                  className={`p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-400 hover:text-islamic-dark dark:hover:text-white ${isPlaying ? 'text-islamic-gold animate-pulse' : ''}`}
                   title={t('mahdiyar.actions.read_aloud')}
                 >
                   {isLoadingAudio ? <Loader2 size={14} className="animate-spin" /> : <Volume2 size={14} />}
@@ -147,7 +164,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSett
                 
                 <button 
                   onClick={handleShare}
-                  className="p-1.5 rounded-full hover:bg-gray-100 transition-colors text-gray-400 hover:text-islamic-dark"
+                  className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-400 hover:text-islamic-dark dark:hover:text-white"
                   title={t('mahdiyar.actions.share')}
                 >
                   <Share2 size={14} />

@@ -1,9 +1,11 @@
+
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Mic, MicOff, Volume2, Loader2 } from 'lucide-react';
+import { X, Mic, MicOff, Volume2, Loader2, ScrollText, Search, MessageSquare } from 'lucide-react';
 import { ai, getLanguageName } from '../services/geminiService';
 import { LiveServerMessage, Modality } from '@google/genai';
-import { VoiceSettings } from '../types';
+import { VoiceSettings, Message } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
+import { MessageBubble } from './MessageBubble';
 
 interface LiveSessionProps {
   onClose: () => void;
@@ -11,9 +13,12 @@ interface LiveSessionProps {
 }
 
 export const LiveSession: React.FC<LiveSessionProps> = ({ onClose, voiceSettings = { name: 'Kore', speed: 1.0 } }) => {
-  const { t, language } = useLanguage();
+  const { t, language, dir } = useLanguage();
   const [status, setStatus] = useState<'connecting' | 'connected' | 'error'>('connecting');
   const [isMicMuted, setIsMicMuted] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   
   const audioContextRef = useRef<AudioContext | null>(null);
   const inputSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
@@ -24,10 +29,21 @@ export const LiveSession: React.FC<LiveSessionProps> = ({ onClose, voiceSettings
   const sourcesRef = useRef<Set<AudioBufferSourceNode>>(new Set());
   const sessionRef = useRef<any>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  
+  const currentInputTransRef = useRef('');
+  const currentOutputTransRef = useRef('');
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll history
+  useEffect(() => {
+    if (showHistory) {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, showHistory]);
 
   const cleanup = () => {
     if (sessionRef.current) {
-       // Attempt cleanup if needed
+        sessionRef.current.then((s: any) => s.close()).catch(() => {});
     }
     sourcesRef.current.forEach(source => {
       try { source.stop(); } catch (e) {}
@@ -37,11 +53,6 @@ export const LiveSession: React.FC<LiveSessionProps> = ({ onClose, voiceSettings
     if (audioContextRef.current) audioContextRef.current.close();
     if (outputContextRef.current) outputContextRef.current.close();
     if (streamRef.current) streamRef.current.getTracks().forEach(track => track.stop());
-    if (inputSourceRef.current) inputSourceRef.current.disconnect();
-    if (processorRef.current) {
-        processorRef.current.disconnect();
-        processorRef.current.onaudioprocess = null;
-    }
   };
 
   useEffect(() => {
@@ -49,19 +60,20 @@ export const LiveSession: React.FC<LiveSessionProps> = ({ onClose, voiceSettings
 
     const startSession = async () => {
       try {
+        // 1. Setup Audio Contexts
         const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-        const inputCtx = new AudioContextClass({ sampleRate: 16000 });
-        audioContextRef.current = inputCtx;
+        audioContextRef.current = new AudioContextClass({ sampleRate: 16000 });
+        outputContextRef.current = new AudioContextClass({ sampleRate: 24000 });
+        outputNodeRef.current = outputContextRef.current.createGain();
+        outputNodeRef.current.connect(outputContextRef.current.destination);
 
-        const outputCtx = new AudioContextClass({ sampleRate: 24000 });
-        outputContextRef.current = outputCtx;
-        outputNodeRef.current = outputCtx.createGain();
-        outputNodeRef.current.connect(outputCtx.destination);
-
+        // 2. Get User Media
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         streamRef.current = stream;
-        
+
+        // 3. Connect to Gemini Live
         const langName = getLanguageName(language);
+        const systemInstruction = `You are MahdiYar, a helpful Islamic AI Assistant. Conversing in ${langName}. Keep responses concise for voice chat.`;
 
         const sessionPromise = ai.live.connect({
           model: 'gemini-2.5-flash-native-audio-preview-09-2025',
@@ -70,97 +82,135 @@ export const LiveSession: React.FC<LiveSessionProps> = ({ onClose, voiceSettings
             speechConfig: {
               voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceSettings.name } },
             },
-            systemInstruction: `You are MahdiYar. An Islamic audio assistant. Speak in ${langName} language. Be concise, polite, and helpful.`,
+            systemInstruction: systemInstruction,
+            inputAudioTranscription: {},
+            outputAudioTranscription: {},
           },
           callbacks: {
             onopen: () => {
               if (!mounted) return;
               setStatus('connected');
               
-              const source = inputCtx.createMediaStreamSource(stream);
+              // Start Input Streaming
+              const source = audioContextRef.current!.createMediaStreamSource(stream);
               inputSourceRef.current = source;
               
-              const processor = inputCtx.createScriptProcessor(4096, 1, 1);
-              processorRef.current = processor;
-
+              const processor = audioContextRef.current!.createScriptProcessor(4096, 1, 1);
               processor.onaudioprocess = (e) => {
                 if (isMicMuted) return;
                 const inputData = e.inputBuffer.getChannelData(0);
-                const pcmData = floatTo16BitPCM(inputData);
-                const base64Data = arrayBufferToBase64(pcmData);
-
+                const pcm16 = new Int16Array(inputData.length);
+                for (let i = 0; i < inputData.length; i++) {
+                  pcm16[i] = inputData[i] * 32768;
+                }
+                const uint8 = new Uint8Array(pcm16.buffer);
+                const base64 = btoa(String.fromCharCode.apply(null, Array.from(uint8)));
+                
                 sessionPromise.then(session => {
                     session.sendRealtimeInput({
                         media: {
                             mimeType: 'audio/pcm;rate=16000',
-                            data: base64Data
+                            data: base64
                         }
                     });
                 });
               };
-
+              
               source.connect(processor);
-              processor.connect(inputCtx.destination);
+              processor.connect(audioContextRef.current!.destination);
+              processorRef.current = processor;
             },
             onmessage: async (msg: LiveServerMessage) => {
               if (!mounted) return;
-              
-              const base64Audio = msg.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
-              if (base64Audio && outputCtx) {
-                try {
-                  const audioData = base64ToArrayBuffer(base64Audio);
-                  const pcm16 = new Int16Array(audioData);
-                  const float32 = new Float32Array(pcm16.length);
-                  for (let i=0; i<pcm16.length; i++) {
-                      float32[i] = pcm16[i] / 32768;
-                  }
-                  
-                  const buffer = outputCtx.createBuffer(1, float32.length, 24000);
-                  buffer.getChannelData(0).set(float32);
-                  
-                  const now = outputCtx.currentTime;
-                  if (nextStartTimeRef.current < now) {
-                      nextStartTimeRef.current = now;
-                  }
-                  
-                  const source = outputCtx.createBufferSource();
-                  source.buffer = buffer;
-                  source.connect(outputNodeRef.current!);
-                  source.start(nextStartTimeRef.current);
-                  
-                  nextStartTimeRef.current += buffer.duration;
-                  
-                  sourcesRef.current.add(source);
-                  source.onended = () => {
-                      sourcesRef.current.delete(source);
-                  };
 
-                } catch (e) {
-                  console.error("Error decoding audio", e);
-                }
+              // Handle Transcriptions
+              if (msg.serverContent?.inputTranscription?.text) {
+                 currentInputTransRef.current += msg.serverContent.inputTranscription.text;
+              }
+              if (msg.serverContent?.outputTranscription?.text) {
+                 currentOutputTransRef.current += msg.serverContent.outputTranscription.text;
               }
 
-              if (msg.serverContent?.interrupted) {
-                 sourcesRef.current.forEach(s => s.stop());
-                 sourcesRef.current.clear();
-                 nextStartTimeRef.current = 0;
+              // Handle Turn Complete (Commit to History)
+              if (msg.serverContent?.turnComplete) {
+                 const userText = currentInputTransRef.current.trim();
+                 const modelText = currentOutputTransRef.current.trim();
+                 
+                 if (userText || modelText) {
+                     setMessages(prev => {
+                        const newMsgs = [...prev];
+                        if (userText) {
+                            newMsgs.push({
+                                id: Date.now().toString() + '-user',
+                                role: 'user',
+                                text: userText,
+                                timestamp: Date.now()
+                            });
+                        }
+                        if (modelText) {
+                             newMsgs.push({
+                                id: Date.now().toString() + '-model',
+                                role: 'model',
+                                text: modelText,
+                                timestamp: Date.now()
+                            });
+                        }
+                        return newMsgs;
+                     });
+                 }
+                 
+                 currentInputTransRef.current = '';
+                 currentOutputTransRef.current = '';
+              }
+
+              // Handle Audio Output
+              const audioData = msg.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
+              if (audioData && outputContextRef.current) {
+                const binaryString = atob(audioData);
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) {
+                  bytes[i] = binaryString.charCodeAt(i);
+                }
+                
+                const pcm16 = new Int16Array(bytes.buffer);
+                const float32 = new Float32Array(pcm16.length);
+                for (let i = 0; i < pcm16.length; i++) {
+                  float32[i] = pcm16[i] / 32768.0;
+                }
+
+                const buffer = outputContextRef.current.createBuffer(1, float32.length, 24000);
+                buffer.getChannelData(0).set(float32);
+                
+                const source = outputContextRef.current.createBufferSource();
+                source.buffer = buffer;
+                source.connect(outputNodeRef.current!);
+                
+                const currentTime = outputContextRef.current.currentTime;
+                if (nextStartTimeRef.current < currentTime) {
+                  nextStartTimeRef.current = currentTime;
+                }
+                
+                source.start(nextStartTimeRef.current);
+                nextStartTimeRef.current += buffer.duration;
+                
+                sourcesRef.current.add(source);
+                source.onended = () => sourcesRef.current.delete(source);
               }
             },
             onclose: () => {
-                console.log("Session Closed");
+               console.log('Session closed');
             },
-            onerror: (e) => {
-                console.error("Session Error", e);
-                if(mounted) setStatus('error');
+            onerror: (err) => {
+               console.error('Session error', err);
+               setStatus('error');
             }
           }
         });
-        
         sessionRef.current = sessionPromise;
 
-      } catch (err) {
-        console.error("Failed to start session", err);
-        if(mounted) setStatus('error');
+      } catch (error) {
+        console.error("Failed to start live session", error);
+        setStatus('error');
       }
     };
 
@@ -170,93 +220,119 @@ export const LiveSession: React.FC<LiveSessionProps> = ({ onClose, voiceSettings
       mounted = false;
       cleanup();
     };
-  }, [language, voiceSettings]);
+  }, [language, voiceSettings.name]);
 
-  const floatTo16BitPCM = (input: Float32Array) => {
-    const output = new Int16Array(input.length);
-    for (let i = 0; i < input.length; i++) {
-        const s = Math.max(-1, Math.min(1, input[i]));
-        output[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
-    }
-    return output.buffer;
+  const toggleMic = () => {
+    setIsMicMuted(!isMicMuted);
   };
 
-  const arrayBufferToBase64 = (buffer: ArrayBuffer) => {
-    let binary = '';
-    const bytes = new Uint8Array(buffer);
-    const len = bytes.byteLength;
-    for (let i = 0; i < len; i++) {
-        binary += String.fromCharCode(bytes[i]);
-    }
-    return window.btoa(binary);
-  };
-
-  const base64ToArrayBuffer = (base64: string) => {
-    const binaryString = window.atob(base64);
-    const len = binaryString.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-    }
-    return bytes.buffer;
-  };
+  const filteredMessages = messages.filter(msg => {
+    if (!searchQuery) return true;
+    return msg.text.toLowerCase().includes(searchQuery.toLowerCase());
+  });
 
   return (
-    <div className="fixed inset-0 bg-islamic-dark/95 z-50 flex flex-col items-center justify-center text-white backdrop-blur-sm animate-in fade-in duration-300">
-      <div className="absolute top-6 right-6">
-        <button onClick={onClose} className="p-3 hover:bg-white/10 rounded-full transition-colors">
-          <X size={32} />
-        </button>
-      </div>
+    <div className="fixed inset-0 z-[100] bg-white dark:bg-gray-900 flex flex-col md:flex-row animate-in fade-in duration-300">
+      {/* Close Button - Direction Aware & High Z-Index */}
+      <button 
+        onClick={onClose}
+        className={`absolute top-6 ${dir === 'rtl' ? 'left-6' : 'right-6'} z-50 p-3 bg-black/10 hover:bg-black/20 dark:bg-white/10 dark:hover:bg-white/20 text-gray-800 dark:text-white rounded-full transition-all backdrop-blur-sm shadow-sm hover:shadow-md`}
+        aria-label="Close"
+      >
+        <X size={24} />
+      </button>
 
-      <div className="flex flex-col items-center gap-8 max-w-md w-full px-6 text-center">
-        <div className="relative">
-            {status === 'connected' && (
-                <>
-                    <div className="absolute inset-0 bg-islamic-gold rounded-full animate-ping opacity-20 delay-75"></div>
-                    <div className="absolute inset-0 bg-islamic-light rounded-full animate-ping opacity-20 delay-300"></div>
-                </>
-            )}
-            
-            <div className="w-32 h-32 rounded-full bg-gradient-to-tr from-islamic-light to-islamic-dark border-4 border-islamic-gold flex items-center justify-center shadow-2xl relative z-10">
-                {status === 'connecting' ? (
-                    <Loader2 size={48} className="animate-spin text-islamic-gold" />
-                ) : status === 'error' ? (
-                    <span className="text-4xl">⚠️</span>
-                ) : (
-                    <Volume2 size={48} className={`text-white ${status === 'connected' ? 'animate-pulse' : ''}`} />
-                )}
+      {/* Left/Main Panel - Visualizer */}
+      <div className={`relative flex-1 flex flex-col items-center justify-center p-8 transition-all duration-500 ${showHistory ? 'md:w-1/2 lg:w-2/5' : 'w-full'}`}>
+        <div className="max-w-md w-full flex flex-col items-center gap-12">
+            <div className="text-center space-y-4">
+                <h2 className="text-2xl font-bold text-islamic-dark dark:text-islamic-gold">{t('mahdiyar.live.connected')}</h2>
+                <p className="text-gray-500 dark:text-gray-400 animate-pulse">
+                    {status === 'connecting' ? t('mahdiyar.live.connecting') : 
+                     status === 'error' ? t('mahdiyar.live.error') :
+                     isMicMuted ? t('mahdiyar.live.wait') : t('mahdiyar.live.listening')}
+                </p>
             </div>
-        </div>
 
-        <div className="space-y-2">
-          <h2 className="text-2xl font-bold font-sans">
-            {status === 'connecting' ? t('mahdiyar.live.connecting') : 
-             status === 'error' ? t('mahdiyar.live.error') : 
-             t('mahdiyar.live.connected')}
-          </h2>
-          <p className="text-white/60 text-sm">
-             {status === 'connected' ? t('mahdiyar.live.listening') : t('mahdiyar.live.wait')}
-          </p>
-        </div>
+            {/* Visualizer Animation */}
+            <div className="relative w-48 h-48 flex items-center justify-center">
+                {status === 'connected' && (
+                    <>
+                        <div className={`absolute inset-0 bg-islamic-gold/20 rounded-full animate-ping ${isMicMuted ? 'hidden' : ''}`} style={{ animationDuration: '2s' }}></div>
+                        <div className={`absolute inset-4 bg-islamic-gold/20 rounded-full animate-ping ${isMicMuted ? 'hidden' : ''}`} style={{ animationDuration: '1.5s', animationDelay: '0.5s' }}></div>
+                    </>
+                )}
+                <div className="relative w-32 h-32 bg-gradient-to-br from-islamic-dark to-islamic-light rounded-full shadow-2xl flex items-center justify-center z-10">
+                    {status === 'connecting' ? (
+                        <Loader2 className="text-white animate-spin" size={48} />
+                    ) : (
+                        <Volume2 className={`text-white transition-transform duration-300 ${isMicMuted ? 'scale-90 opacity-50' : 'scale-110'}`} size={48} />
+                    )}
+                </div>
+            </div>
 
-        {status === 'connected' && (
-            <div className="flex items-center gap-6 mt-8">
+            {/* Controls */}
+            <div className="flex items-center gap-6">
                 <button 
-                    onClick={() => setIsMicMuted(!isMicMuted)}
-                    className={`p-6 rounded-full transition-all duration-200 ${isMicMuted ? 'bg-red-500/20 text-red-400 border-2 border-red-500/50' : 'bg-white/10 text-white border-2 border-white/20 hover:bg-white/20'}`}
+                    onClick={() => setShowHistory(!showHistory)}
+                    className={`p-4 rounded-full transition-all ${showHistory ? 'bg-islamic-light text-white shadow-lg scale-110' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                    title="Conversation History"
+                >
+                    <ScrollText size={24} />
+                </button>
+
+                <button 
+                    onClick={toggleMic}
+                    className={`p-6 rounded-full shadow-xl transition-all transform hover:scale-105 ${
+                        isMicMuted 
+                        ? 'bg-red-500 text-white hover:bg-red-600' 
+                        : 'bg-white dark:bg-gray-800 text-islamic-dark dark:text-islamic-gold border-2 border-islamic-light/20 hover:border-islamic-light'
+                    }`}
                 >
                     {isMicMuted ? <MicOff size={32} /> : <Mic size={32} />}
                 </button>
             </div>
-        )}
-        
-        {status === 'error' && (
-            <button onClick={onClose} className="mt-4 bg-white text-islamic-dark px-6 py-2 rounded-full font-bold">
-                {t('mahdiyar.live.back')}
-            </button>
-        )}
+        </div>
       </div>
+
+      {/* Right/Side Panel - History */}
+      {showHistory && (
+          <div className="w-full md:w-1/2 lg:w-3/5 h-[50vh] md:h-full bg-gray-50 dark:bg-gray-800 border-t md:border-t-0 md:border-l dark:border-gray-700 shadow-2xl flex flex-col animate-in slide-in-from-bottom-10 md:slide-in-from-right-10 duration-300 z-40">
+              <div className="p-4 border-b dark:border-gray-700 bg-white dark:bg-gray-900 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-islamic-dark dark:text-islamic-gold font-bold">
+                      <MessageSquare size={20} />
+                      <span>Conversation History</span>
+                  </div>
+                  <div className="relative flex-1 max-w-xs">
+                      <input 
+                        type="text" 
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder={t('mahdiyar.chat.search_placeholder')}
+                        className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg bg-gray-100 dark:bg-gray-800 border-none focus:ring-1 focus:ring-islamic-light outline-none text-gray-800 dark:text-gray-200"
+                      />
+                      <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  </div>
+                  <button onClick={() => setShowHistory(false)} className="md:hidden p-2 text-gray-500">
+                      <X size={20} />
+                  </button>
+              </div>
+              
+              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                  {filteredMessages.length === 0 ? (
+                      <div className="h-full flex flex-col items-center justify-center text-gray-400 gap-2 opacity-60">
+                          <ScrollText size={40} strokeWidth={1.5} />
+                          <p className="text-sm">No conversation yet</p>
+                      </div>
+                  ) : (
+                      filteredMessages.map((msg) => (
+                          <MessageBubble key={msg.id} message={msg} voiceSettings={voiceSettings} highlightTerm={searchQuery} />
+                      ))
+                  )}
+                  <div ref={messagesEndRef} />
+              </div>
+          </div>
+      )}
     </div>
   );
 };
