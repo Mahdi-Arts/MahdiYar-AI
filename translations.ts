@@ -71,7 +71,8 @@ export const translations: Record<string, any> = {
         back: "بازگشت"
       },
       footer: {
-        developed_by: "© 2025 تمامی حقوق محفوظ است MahdiArts - طراحی و توسعه توسط مهدی باغبان‌پور"
+        rights: "تمامی حقوق محفوظ است",
+        developed_by: "طراحی و توسعه توسط مهدی باغبان‌پور"
       },
       proposal: {
         title: "مَهدی‌یار: دستیار هوش مصنوعی اسلامی",
@@ -176,7 +177,8 @@ export const translations: Record<string, any> = {
         back: "Back"
       },
       footer: {
-        developed_by: "© 2025 All rights reserved MahdiArts - Designed and Developed by Mahdi Baghbanpour"
+        rights: "All rights reserved",
+        developed_by: "Designed and Developed by Mahdi Baghbanpour"
       },
       proposal: {
         title: "MahdiYar: Islamic AI Assistant",
@@ -281,7 +283,8 @@ export const translations: Record<string, any> = {
         back: "رجوع"
       },
       footer: {
-        developed_by: "© 2025 جميع الحقوق محفوظة MahdiArts - تصميم وتطوير مهدي باغبانپور"
+        rights: "جميع الحقوق محفوظة",
+        developed_by: "تصميم وتطوير مهدی باغبانپور"
       },
       proposal: {
         title: "مهدي‌يار: مساعد الذكاء الاصطناعي الإسلامي",
@@ -386,7 +389,8 @@ export const translations: Record<string, any> = {
         back: "Geri"
       },
       footer: {
-        developed_by: "© 2025 Tüm hakları saklıdır MahdiArts - Tasarım ve Geliştirme: Mahdi Baghbanpour"
+        rights: "Tüm hakları saklıdır",
+        developed_by: "Tasarım ve Geliştirme: Mahdi Baghbanpour"
       },
       proposal: {
         title: "MahdiYar: İslami Yapay Zeka Asistanı",
@@ -491,7 +495,8 @@ export const translations: Record<string, any> = {
         back: "Zurück"
       },
       footer: {
-        developed_by: "© 2025 Alle Rechte vorbehalten MahdiArts - Design und Entwicklung von Mahdi Baghbanpour"
+        rights: "Alle Rechte vorbehalten",
+        developed_by: "Design und Entwicklung von Mahdi Baghbanpour"
       },
       proposal: {
         title: "MahdiYar: Islamischer KI-Assistent",
@@ -596,7 +601,8 @@ export const translations: Record<string, any> = {
         back: "Retour"
       },
       footer: {
-        developed_by: "© 2025 Tous droits réservés MahdiArts - Conçu et développé par Mahdi Baghbanpour"
+        rights: "Tous droits réservés",
+        developed_by: "Conçu et développé par Mahdi Baghbanpour"
       },
       proposal: {
         title: "MahdiYar : Assistant IA Islamique",
@@ -701,7 +707,8 @@ export const translations: Record<string, any> = {
         back: "Volver"
       },
       footer: {
-        developed_by: "© 2025 Todos los derechos reservados MahdiArts - Diseñado y desarrollado por Mahdi Baghbanpour"
+        rights: "Todos los derechos reservados",
+        developed_by: "Diseñado y desarrollado por Mahdi Baghbanpour"
       },
       proposal: {
         title: "MahdiYar: Asistente de IA Islámico",
@@ -806,7 +813,8 @@ export const translations: Record<string, any> = {
         back: "Назад"
       },
       footer: {
-        developed_by: "© 2025 Все права защищены MahdiArts - Дизайн и разработка: Махди Багбанпур"
+        rights: "Все права защищены",
+        developed_by: "Дизайн и разработка: Махди Багбанпур"
       },
       proposal: {
         title: "МахдиЯр: Исламский ИИ-помощник",
@@ -911,7 +919,8 @@ export const translations: Record<string, any> = {
         back: "返回"
       },
       footer: {
-        developed_by: "© 2025 版权所有 MahdiArts - 设计与开发：Mahdi Baghbanpour"
+        rights: "版权所有",
+        developed_by: "设计与开发：Mahdi Baghbanpour"
       },
       proposal: {
         title: "MahdiYar：伊斯兰人工智能助手",
@@ -1016,7 +1025,8 @@ export const translations: Record<string, any> = {
         back: "Indietro"
       },
       footer: {
-        developed_by: "© 2025 Tutti i diritti riservati MahdiArts - Progettato e sviluppato da Mahdi Baghbanpour"
+        rights: "Tutti i diritti riservati",
+        developed_by: "Progettato e sviluppato da Mahdi Baghbanpour"
       },
       proposal: {
         title: "MahdiYar: Assistente AI Islamico",
@@ -1038,7 +1048,7 @@ export const translations: Record<string, any> = {
         sec3_list5: "Promuovere la cultura islamica attraverso la tecnologia.",
         sec5_title: "5. Metodologia e architettura",
         sec5_text: "Il progetto è implementato sulla base della Generazione Aumentata dal Recupero (RAG).",
-        sec5_diagram_label: "Diagramma del flusso di lavoro del sistema",
+        sec5_diagram_label: "Diagrama del flusso di lavoro del sistema",
         sec5_step1: "Query utente",
         sec5_step2: "Ricerca semantica",
         sec5_step3: "Recupero",

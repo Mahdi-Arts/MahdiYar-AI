@@ -134,7 +134,9 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
 
       {/* Footer */}
       <footer className="bg-white dark:bg-gray-800 border-t dark:border-gray-700 py-4 text-center text-gray-500 dark:text-gray-400 text-sm transition-colors" dir="ltr">
-        <p>{t('mahdiyar.footer.developed_by')}</p>
+        <p>
+          © 2025 {t('mahdiyar.footer.rights')} <a href="https://mahdiarts.ir" target="_blank" rel="noopener noreferrer" className="font-bold text-islamic-dark dark:text-islamic-gold hover:underline">MahdiArts.ir</a> - {t('mahdiyar.footer.developed_by')}
+        </p>
       </footer>
     </div>
   );
