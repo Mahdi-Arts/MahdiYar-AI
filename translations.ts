@@ -66,6 +66,7 @@ export const translations: Record<string, any> = {
         connecting: "در حال اتصال...",
         connected: "مکالمه زنده با مَهدی‌یار",
         listening: "در حال گوش دادن... صحبت کنید.",
+        muted: "میکروفون خاموش است",
         wait: "لطفاً صبر کنید",
         error: "خطا در اتصال",
         back: "بازگشت"
@@ -172,6 +173,7 @@ export const translations: Record<string, any> = {
         connecting: "Connecting...",
         connected: "Live Chat with MahdiYar",
         listening: "Listening... Please speak.",
+        muted: "Microphone is muted",
         wait: "Please wait",
         error: "Connection Error",
         back: "Back"
@@ -278,6 +280,7 @@ export const translations: Record<string, any> = {
         connecting: "جاري الاتصال...",
         connected: "محادثة مباشرة مع مهدي‌يار",
         listening: "جاري الاستماع... تحدث من فضلك.",
+        muted: "الميكروفون مكتوم",
         wait: "يرجى الانتظار",
         error: "خطأ في الاتصال",
         back: "رجوع"
@@ -384,6 +387,7 @@ export const translations: Record<string, any> = {
         connecting: "Bağlanıyor...",
         connected: "MahdiYar ile Canlı Sohbet",
         listening: "Dinleniyor... Lütfen konuşun.",
+        muted: "Mikrofon kapalı",
         wait: "Lütfen bekleyin",
         error: "Bağlantı Hatası",
         back: "Geri"
@@ -490,6 +494,7 @@ export const translations: Record<string, any> = {
         connecting: "Verbinden...",
         connected: "Live-Chat mit MahdiYar",
         listening: "Zuhören... Bitte sprechen Sie.",
+        muted: "Mikrofon stummgeschaltet",
         wait: "Bitte warten",
         error: "Verbindungsfehler",
         back: "Zurück"
@@ -517,7 +522,7 @@ export const translations: Record<string, any> = {
         sec3_list4: "Bereitstellung einer einfachen, zugänglichen Benutzeroberfläche.",
         sec3_list5: "Förderung der islamischen Kultur durch Technologie.",
         sec5_title: "5. Methodik & Architektur",
-        sec5_text: "Das Projekt wird auf Basis von Retrieval-Augmented Generation (RAG) umgesetzt.",
+        sec5_text: "Das Projekt wird auf Basis von Retrieval-Augmented Generation (RAG).",
         sec5_diagram_label: "System-Workflow-Diagramm",
         sec5_step1: "Benutzeranfrage",
         sec5_step2: "Semantische Suche",
@@ -596,6 +601,7 @@ export const translations: Record<string, any> = {
         connecting: "Connexion...",
         connected: "Chat en direct avec MahdiYar",
         listening: "Écoute... Veuillez parler.",
+        muted: "Microphone coupé",
         wait: "Veuillez patienter",
         error: "Erreur de connexion",
         back: "Retour"
@@ -702,6 +708,7 @@ export const translations: Record<string, any> = {
         connecting: "Conectando...",
         connected: "Chat en vivo con MahdiYar",
         listening: "Escuchando... Por favor habla.",
+        muted: "Micrófono silenciado",
         wait: "Por favor espera",
         error: "Error de conexión",
         back: "Volver"
@@ -808,6 +815,7 @@ export const translations: Record<string, any> = {
         connecting: "Подключение...",
         connected: "Живой чат с МахдиЯром",
         listening: "Слушаю... Пожалуйста, говорите.",
+        muted: "Микрофон выключен",
         wait: "Пожалуйста, подождите",
         error: "Ошибка подключения",
         back: "Назад"
@@ -914,6 +922,7 @@ export const translations: Record<string, any> = {
         connecting: "正在连接...",
         connected: "与 MahdiYar 实时聊天",
         listening: "正在聆听... 请说话。",
+        muted: "麦克风已静音",
         wait: "请稍候",
         error: "连接错误",
         back: "返回"
@@ -1020,6 +1029,7 @@ export const translations: Record<string, any> = {
         connecting: "Connessione...",
         connected: "Chat dal vivo con MahdiYar",
         listening: "Ascolto... Per favore parla.",
+        muted: "Microfono disattivato",
         wait: "Attendere prego",
         error: "Errore di connessione",
         back: "Indietro"

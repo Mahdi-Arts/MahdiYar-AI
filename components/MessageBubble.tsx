@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Message, VoiceSettings } from '../types';
 import { User, Bot, ExternalLink, Book, Volume2, Loader2, Share2 } from 'lucide-react';

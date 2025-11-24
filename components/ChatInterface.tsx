@@ -361,24 +361,44 @@ export const ChatInterface: React.FC = () => {
       {/* Input Area */}
       <div className="p-4 bg-gray-50 dark:bg-gray-900 border-t dark:border-gray-700 transition-colors duration-300">
         <div className="relative flex items-end gap-3 max-w-3xl mx-auto">
-          <div className="flex-1 relative">
-            <textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={isRecording ? t('mahdiyar.chat.listening') : t('mahdiyar.chat.placeholder')}
-              className="w-full p-4 pl-12 rounded-2xl border-gray-300 dark:border-gray-600 border focus:border-islamic-light focus:ring-1 focus:ring-islamic-light resize-none h-14 max-h-32 focus:outline-none shadow-sm text-sm bg-white dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 transition-colors"
-              disabled={isLoading || isRecording}
-              rows={1}
-            />
-            <div className={`absolute bottom-3 flex gap-2 ${dir === 'rtl' ? 'left-3' : 'right-3'}`}>
+          <div className="flex-1 relative flex items-center">
+            {isRecording ? (
+                <div className="w-full h-14 bg-white dark:bg-gray-800 rounded-2xl border border-red-200 dark:border-red-900/50 flex items-center px-4 gap-4 shadow-inner transition-colors">
+                    <span className="text-red-500 font-bold text-sm animate-pulse whitespace-nowrap">
+                        {t('mahdiyar.chat.listening')}
+                    </span>
+                    <div className="flex items-center gap-1 h-6">
+                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_1s_ease-in-out_infinite]" style={{ height: '12px' }}></div>
+                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_1.2s_ease-in-out_infinite]" style={{ height: '20px', animationDelay: '0.1s' }}></div>
+                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_0.8s_ease-in-out_infinite]" style={{ height: '16px', animationDelay: '0.2s' }}></div>
+                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_1.1s_ease-in-out_infinite]" style={{ height: '24px', animationDelay: '0.3s' }}></div>
+                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_0.9s_ease-in-out_infinite]" style={{ height: '14px', animationDelay: '0.4s' }}></div>
+                    </div>
+                </div>
+            ) : (
+                <textarea
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder={t('mahdiyar.chat.placeholder')}
+                  className={`w-full p-4 rounded-2xl border-gray-300 dark:border-gray-600 border focus:border-islamic-light focus:ring-1 focus:ring-islamic-light resize-none h-14 max-h-32 focus:outline-none shadow-sm text-sm bg-white dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 transition-colors ${dir === 'rtl' ? 'pl-14' : 'pr-14'}`}
+                  disabled={isLoading}
+                  rows={1}
+                />
+            )}
+            
+            <div className={`absolute top-1/2 -translate-y-1/2 z-10 ${dir === 'rtl' ? 'left-3' : 'right-3'}`}>
                <button 
                 onClick={isRecording ? stopRecording : startRecording}
-                className={`transition-colors ${isRecording ? 'text-red-500 animate-pulse' : 'text-gray-400 hover:text-islamic-dark dark:hover:text-white'}`}
-                title="Mic"
+                className={`transition-all duration-300 flex items-center justify-center ${
+                    isRecording 
+                    ? 'w-10 h-10 bg-red-500 text-white rounded-full shadow-lg shadow-red-500/40 scale-110 hover:scale-115 animate-pulse' 
+                    : 'p-2 text-gray-400 hover:text-islamic-dark dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full'
+                }`}
+                title={isRecording ? "Stop Recording" : "Start Recording"}
                 disabled={isLoading}
                >
-                   <Mic size={20} />
+                   <Mic size={isRecording ? 20 : 20} strokeWidth={isRecording ? 2.5 : 2} />
                </button>
             </div>
           </div>
