@@ -9,7 +9,8 @@ export const translations: Record<string, any> = {
       },
       nav: {
         chat: "گفتگو",
-        proposal: "درباره پروژه"
+        proposal: "درباره پروژه",
+        profile: "پروفایل"
       },
       chat: {
         placeholder: "سؤال خود را بپرسید...",
@@ -71,6 +72,36 @@ export const translations: Record<string, any> = {
         error: "خطا در اتصال",
         back: "بازگشت"
       },
+      profile: {
+          title: "پروفایل کاربری",
+          guest: "کاربر مهمان",
+          joined: "تاریخ عضویت",
+          personal_info: "اطلاعات شخصی",
+          name_label: "نام نمایشی",
+          name_placeholder: "نام خود را وارد کنید",
+          save: "ذخیره تغییرات",
+          preferences: "تنظیمات عمومی",
+          language: "زبان برنامه",
+          appearance: "ظاهر برنامه",
+          theme_light: "روشن",
+          theme_dark: "تاریک",
+          stats: "آمار فعالیت",
+          total_msg: "تعداد پیام‌ها",
+          last_active: "آخرین فعالیت",
+          recent_activity: "فعالیت‌های اخیر",
+          no_history: "هنوز فعالیتی ثبت نشده است.",
+          new_chat: "گفتگوی جدید",
+          delete_msg: "حذف پیام",
+          delete_msg_confirm: "آیا از حذف این پیام اطمینان دارید؟",
+          data_privacy: "مدیریت داده‌ها",
+          export_chat: "خروجی گرفتن از گفتگو",
+          danger_zone: "منطقه حساس",
+          delete_all: "بازنشانی کامل برنامه",
+          delete_all_confirm: "آیا از حذف تمام اطلاعات، تنظیمات و تاریخچه اطمینان دارید؟ این عملیات غیرقابل بازگشت است.",
+          change_avatar: "تغییر عکس پروفایل",
+          avatar_men: "آقایان",
+          avatar_women: "خانم‌ها"
+      },
       footer: {
         rights: "تمامی حقوق محفوظ است",
         developed_by: "طراحی و توسعه توسط مهدی باغبان‌پور"
@@ -116,7 +147,8 @@ export const translations: Record<string, any> = {
       },
       nav: {
         chat: "Chat",
-        proposal: "About Project"
+        proposal: "About Project",
+        profile: "Profile"
       },
       chat: {
         placeholder: "Ask your question...",
@@ -178,6 +210,36 @@ export const translations: Record<string, any> = {
         error: "Connection Error",
         back: "Back"
       },
+      profile: {
+          title: "User Profile",
+          guest: "Guest User",
+          joined: "Joined",
+          personal_info: "Personal Info",
+          name_label: "Display Name",
+          name_placeholder: "Enter your name",
+          save: "Save Changes",
+          preferences: "General Preferences",
+          language: "App Language",
+          appearance: "Appearance",
+          theme_light: "Light",
+          theme_dark: "Dark",
+          stats: "Activity Stats",
+          total_msg: "Total Messages",
+          last_active: "Last Active",
+          recent_activity: "Recent Activity",
+          no_history: "No activity recorded yet.",
+          new_chat: "New Chat",
+          delete_msg: "Delete Message",
+          delete_msg_confirm: "Are you sure you want to delete this message?",
+          data_privacy: "Data Management",
+          export_chat: "Export Chat History",
+          danger_zone: "Danger Zone",
+          delete_all: "Factory Reset App",
+          delete_all_confirm: "Are you sure you want to delete all data, settings, and history? This cannot be undone.",
+          change_avatar: "Change Profile Picture",
+          avatar_men: "Gentlemen",
+          avatar_women: "Ladies"
+      },
       footer: {
         rights: "All rights reserved",
         developed_by: "Designed and Developed by Mahdi Baghbanpour"
@@ -223,7 +285,8 @@ export const translations: Record<string, any> = {
       },
       nav: {
         chat: "محادثة",
-        proposal: "حول المشروع"
+        proposal: "حول المشروع",
+        profile: "الملف الشخصي"
       },
       chat: {
         placeholder: "اطرح سؤالك...",
@@ -285,6 +348,36 @@ export const translations: Record<string, any> = {
         error: "خطأ في الاتصال",
         back: "رجوع"
       },
+      profile: {
+          title: "الملف الشخصي",
+          guest: "مستخدم زائر",
+          joined: "تاريخ الانضمام",
+          personal_info: "المعلومات الشخصية",
+          name_label: "اسم العرض",
+          name_placeholder: "أدخل اسمك",
+          save: "حفظ",
+          preferences: "التفضيلات العامة",
+          language: "لغة التطبيق",
+          appearance: "مظهر",
+          theme_light: "ضوء",
+          theme_dark: "داكن",
+          stats: "إحصائيات النشاط",
+          total_msg: "إجمالي الرسائل",
+          last_active: "آخر نشاط",
+          recent_activity: "النشاط الأخير",
+          no_history: "لا يوجد نشاط مسجل حتى الآن.",
+          new_chat: "محادثة جديدة",
+          delete_msg: "حذف الرسالة",
+          delete_msg_confirm: "هل أنت متأكد أنك تريد حذف هذه الرسالة؟",
+          data_privacy: "إدارة البيانات",
+          export_chat: "تصدير المحادثة",
+          danger_zone: "منطقة الخطر",
+          delete_all: "إعادة ضبط المصنع",
+          delete_all_confirm: "هل أنت متأكد من حذف جميع البيانات؟",
+          change_avatar: "تغيير صورة الملف الشخصي",
+          avatar_men: "رجال",
+          avatar_women: "السيدات"
+      },
       footer: {
         rights: "جميع الحقوق محفوظة",
         developed_by: "تصميم وتطوير مهدی باغبانپور"
@@ -330,7 +423,8 @@ export const translations: Record<string, any> = {
       },
       nav: {
         chat: "Sohbet",
-        proposal: "Proje Hakkında"
+        proposal: "Proje Hakkında",
+        profile: "Profil"
       },
       chat: {
         placeholder: "Sorunuzu sorun...",
@@ -392,6 +486,36 @@ export const translations: Record<string, any> = {
         error: "Bağlantı Hatası",
         back: "Geri"
       },
+      profile: {
+          title: "Kullanıcı Profili",
+          guest: "Misafir Kullanıcı",
+          joined: "Katılma Tarihi",
+          personal_info: "Kişisel Bilgiler",
+          name_label: "Görünen Ad",
+          name_placeholder: "Adınızı girin",
+          save: "Kaydet",
+          preferences: "Genel Tercihler",
+          language: "Uygulama Dili",
+          appearance: "Görünüm",
+          theme_light: "Açık",
+          theme_dark: "Koyu",
+          stats: "Aktivite İstatistikleri",
+          total_msg: "Toplam Mesajlar",
+          last_active: "Son Aktivite",
+          recent_activity: "Son Aktiviteler",
+          no_history: "Henüz kaydedilmiş bir aktivite yok.",
+          new_chat: "Yeni Sohbet",
+          delete_msg: "Mesajı Sil",
+          delete_msg_confirm: "Bu mesajı silmek istediğinizden emin misiniz?",
+          data_privacy: "Veri Yönetimi",
+          export_chat: "Sohbeti Dışa Aktar",
+          danger_zone: "Tehlike Bölgesi",
+          delete_all: "Uygulamayı Sıfırla",
+          delete_all_confirm: "Tüm verileri silmek istediğinizden emin misiniz?",
+          change_avatar: "Profil Resmini Değiştir",
+          avatar_men: "Beyler",
+          avatar_women: "Bayanlar"
+      },
       footer: {
         rights: "Tüm hakları saklıdır",
         developed_by: "Tasarım ve Geliştirme: Mahdi Baghbanpour"
@@ -437,7 +561,8 @@ export const translations: Record<string, any> = {
       },
       nav: {
         chat: "Chat",
-        proposal: "Über das Projekt"
+        proposal: "Über das Projekt",
+        profile: "Profil"
       },
       chat: {
         placeholder: "Stellen Sie Ihre Frage...",
@@ -499,6 +624,36 @@ export const translations: Record<string, any> = {
         error: "Verbindungsfehler",
         back: "Zurück"
       },
+      profile: {
+          title: "Benutzerprofil",
+          guest: "Gastbenutzer",
+          joined: "Beigetreten",
+          personal_info: "Persönliche Informationen",
+          name_label: "Anzeigename",
+          name_placeholder: "Geben Sie Ihren Namen ein",
+          save: "Speichern",
+          preferences: "Allgemeine Einstellungen",
+          language: "App-Sprache",
+          appearance: "Aussehen",
+          theme_light: "Hell",
+          theme_dark: "Dunkel",
+          stats: "Aktivitätsstatistiken",
+          total_msg: "Gesamtnachrichten",
+          last_active: "Zuletzt aktiv",
+          recent_activity: "Letzte Aktivität",
+          no_history: "Noch keine Aktivität aufgezeichnet.",
+          new_chat: "Neuer Chat",
+          delete_msg: "Nachricht löschen",
+          delete_msg_confirm: "Sind Sie sicher, dass Sie diese Nachricht löschen möchten?",
+          data_privacy: "Datenmanagement",
+          export_chat: "Chat exportieren",
+          danger_zone: "Gefahrenzone",
+          delete_all: "App zurücksetzen",
+          delete_all_confirm: "Sind Sie sicher, dass Sie alle Daten löschen möchten?",
+          change_avatar: "Profilbild ändern",
+          avatar_men: "Herren",
+          avatar_women: "Damen"
+      },
       footer: {
         rights: "Alle Rechte vorbehalten",
         developed_by: "Design und Entwicklung von Mahdi Baghbanpour"
@@ -544,7 +699,8 @@ export const translations: Record<string, any> = {
       },
       nav: {
         chat: "Discussion",
-        proposal: "À propos du projet"
+        proposal: "À propos du projet",
+        profile: "Profil"
       },
       chat: {
         placeholder: "Posez votre question...",
@@ -606,6 +762,36 @@ export const translations: Record<string, any> = {
         error: "Erreur de connexion",
         back: "Retour"
       },
+      profile: {
+          title: "Profil utilisateur",
+          guest: "Utilisateur invité",
+          joined: "Rejoint le",
+          personal_info: "Informations personnelles",
+          name_label: "Nom d'affichage",
+          name_placeholder: "Entrez votre nom",
+          save: "Enregistrer",
+          preferences: "Préférences générales",
+          language: "Langue de l'application",
+          appearance: "Apparence",
+          theme_light: "Clair",
+          theme_dark: "Sombre",
+          stats: "Statistiques d'activité",
+          total_msg: "Total des messages",
+          last_active: "Dernière activité",
+          recent_activity: "Activité récente",
+          no_history: "Aucune activité enregistrée pour le moment.",
+          new_chat: "Nouveau chat",
+          delete_msg: "Supprimer le message",
+          delete_msg_confirm: "Êtes-vous sûr de vouloir supprimer ce message ?",
+          data_privacy: "Gestion des données",
+          export_chat: "Exporter le chat",
+          danger_zone: "Zone de danger",
+          delete_all: "Réinitialiser l'application",
+          delete_all_confirm: "Êtes-vous sûr de vouloir supprimer toutes les données ?",
+          change_avatar: "Changer la photo de profil",
+          avatar_men: "Hommes",
+          avatar_women: "Femmes"
+      },
       footer: {
         rights: "Tous droits réservés",
         developed_by: "Conçu et développé par Mahdi Baghbanpour"
@@ -651,7 +837,8 @@ export const translations: Record<string, any> = {
       },
       nav: {
         chat: "Chat",
-        proposal: "Sobre el Proyecto"
+        proposal: "Sobre el Proyecto",
+        profile: "Perfil"
       },
       chat: {
         placeholder: "Haz tu pregunta...",
@@ -713,6 +900,36 @@ export const translations: Record<string, any> = {
         error: "Error de conexión",
         back: "Volver"
       },
+      profile: {
+          title: "Perfil de usuario",
+          guest: "Usuario invitado",
+          joined: "Se unió",
+          personal_info: "Información personal",
+          name_label: "Nombre para mostrar",
+          name_placeholder: "Ingresa tu nombre",
+          save: "Guardar",
+          preferences: "Preferencias generales",
+          language: "Idioma de la aplicación",
+          appearance: "Apariencia",
+          theme_light: "Claro",
+          theme_dark: "Oscuro",
+          stats: "Estadísticas de actividad",
+          total_msg: "Mensajes totales",
+          last_active: "Última actividad",
+          recent_activity: "Actividad reciente",
+          no_history: "No se ha registrado actividad todavía.",
+          new_chat: "Nuevo chat",
+          delete_msg: "Eliminar mensaje",
+          delete_msg_confirm: "¿Estás seguro de que quieres eliminar este mensaje?",
+          data_privacy: "Gestión de datos",
+          export_chat: "Exportar chat",
+          danger_zone: "Zona de peligro",
+          delete_all: "Restablecer aplicación",
+          delete_all_confirm: "¿Está seguro de que desea eliminar todos los datos?",
+          change_avatar: "Cambiar foto de perfil",
+          avatar_men: "Caballeros",
+          avatar_women: "Damas"
+      },
       footer: {
         rights: "Todos los derechos reservados",
         developed_by: "Diseñado y desarrollado por Mahdi Baghbanpour"
@@ -736,7 +953,7 @@ export const translations: Record<string, any> = {
         sec3_list4: "Proporcionar una interfaz de usuario simple y accesible.",
         sec3_list5: "Promover la cultura islámica a través de la tecnología.",
         sec5_title: "5. Metodología y Arquitectura",
-        sec5_text: "El proyecto se implementa basado en Generación Aumentada por Recuperación (RAG).",
+        sec5_text: "El proyecto se implementa basado en Generación Aumentata por Recuperación (RAG).",
         sec5_diagram_label: "Diagrama de Flujo de Trabajo del Sistema",
         sec5_step1: "Consulta del Usuario",
         sec5_step2: "Búsqueda Semántica",
@@ -758,7 +975,8 @@ export const translations: Record<string, any> = {
       },
       nav: {
         chat: "Чат",
-        proposal: "О проекте"
+        proposal: "О проекте",
+        profile: "Профиль"
       },
       chat: {
         placeholder: "Задайте свой вопрос...",
@@ -820,6 +1038,36 @@ export const translations: Record<string, any> = {
         error: "Ошибка подключения",
         back: "Назад"
       },
+      profile: {
+          title: "Профиль пользователя",
+          guest: "Гость",
+          joined: "Присоединился",
+          personal_info: "Личная информация",
+          name_label: "Отображаемое имя",
+          name_placeholder: "Введите ваше имя",
+          save: "Сохранить",
+          preferences: "Общие настройки",
+          language: "Язык приложения",
+          appearance: "Внешний вид",
+          theme_light: "Светлый",
+          theme_dark: "Темный",
+          stats: "Статистика активности",
+          total_msg: "Всего сообщений",
+          last_active: "Последняя активность",
+          recent_activity: "Недавняя активность",
+          no_history: "Активность пока не зарегистрирована.",
+          new_chat: "Новый чат",
+          delete_msg: "Удалить сообщение",
+          delete_msg_confirm: "Вы уверены, что хотите удалить это сообщение?",
+          data_privacy: "Управление данными",
+          export_chat: "Экспорт чата",
+          danger_zone: "Опасная зона",
+          delete_all: "Сброс приложения",
+          delete_all_confirm: "Вы уверены, что хотите удалить все данные?",
+          change_avatar: "Изменить аватар",
+          avatar_men: "Мужчины",
+          avatar_women: "Женщины"
+      },
       footer: {
         rights: "Все права защищены",
         developed_by: "Дизайн и разработка: Махди Багбанпур"
@@ -865,7 +1113,8 @@ export const translations: Record<string, any> = {
       },
       nav: {
         chat: "聊天",
-        proposal: "关于项目"
+        proposal: "关于项目",
+        profile: "轮廓"
       },
       chat: {
         placeholder: "提出您的问题...",
@@ -927,6 +1176,36 @@ export const translations: Record<string, any> = {
         error: "连接错误",
         back: "返回"
       },
+      profile: {
+          title: "用户资料",
+          guest: "访客用户",
+          joined: "加入时间",
+          personal_info: "个人信息",
+          name_label: "显示名称",
+          name_placeholder: "输入您的姓名",
+          save: "保存",
+          preferences: "常规首选项",
+          language: "应用语言",
+          appearance: "外观",
+          theme_light: "光",
+          theme_dark: "暗",
+          stats: "活动统计",
+          total_msg: "消息总数",
+          last_active: "最后活跃",
+          recent_activity: "最近活动",
+          no_history: "暂无活动记录。",
+          new_chat: "新聊天",
+          delete_msg: "删除消息",
+          delete_msg_confirm: "您确定要删除此消息吗？",
+          data_privacy: "数据管理",
+          export_chat: "导出聊天",
+          danger_zone: "危险区域",
+          delete_all: "重置应用",
+          delete_all_confirm: "您确定要删除所有数据吗？",
+          change_avatar: "更改头像",
+          avatar_men: "先生们",
+          avatar_women: "女士们"
+      },
       footer: {
         rights: "版权所有",
         developed_by: "设计与开发：Mahdi Baghbanpour"
@@ -972,7 +1251,8 @@ export const translations: Record<string, any> = {
       },
       nav: {
         chat: "Chat",
-        proposal: "Sul progetto"
+        proposal: "Sul progetto",
+        profile: "Profilo"
       },
       chat: {
         placeholder: "Fai la tua domanda...",
@@ -1033,6 +1313,36 @@ export const translations: Record<string, any> = {
         wait: "Attendere prego",
         error: "Errore di connessione",
         back: "Indietro"
+      },
+      profile: {
+          title: "Profilo Utente",
+          guest: "Utente Ospite",
+          joined: "Iscritto",
+          personal_info: "Informazioni Personali",
+          name_label: "Nome visualizzato",
+          name_placeholder: "Inserisci il tuo nome",
+          save: "Salva",
+          preferences: "Preferenze Generali",
+          language: "Lingua App",
+          appearance: "Aspetto",
+          theme_light: "Chiaro",
+          theme_dark: "Scuro",
+          stats: "Statistiche Attività",
+          total_msg: "Messaggi Totali",
+          last_active: "Ultima Attività",
+          recent_activity: "Attività Recente",
+          no_history: "Nessuna attività registrata ancora.",
+          new_chat: "Nuova chat",
+          delete_msg: "Elimina messaggio",
+          delete_msg_confirm: "Sei sicuro di voler eliminare questo messaggio?",
+          data_privacy: "Gestione Dati",
+          export_chat: "Esporta Chat",
+          danger_zone: "Zona Pericolosa",
+          delete_all: "Ripristina App",
+          delete_all_confirm: "Sei sicuro di voler eliminare tutti i dati?",
+          change_avatar: "Cambia immagine del profilo",
+          avatar_men: "Signori",
+          avatar_women: "Signore"
       },
       footer: {
         rights: "Tutti i diritti riservati",

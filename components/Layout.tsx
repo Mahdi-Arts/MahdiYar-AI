@@ -1,9 +1,11 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { AppView } from '../types';
-import { BookOpen, MessageSquare, Info, Languages, Moon, Sun } from 'lucide-react';
+import { BookOpen, MessageSquare, Info, Languages, Moon, Sun, UserCircle } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { useUser } from '../contexts/UserContext';
+import { UserAvatar } from './AvatarSystem';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -14,6 +16,7 @@ interface LayoutProps {
 export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewChange }) => {
   const { t, language, setLanguage, dir } = useLanguage();
   const { theme, toggleTheme } = useTheme();
+  const { profile } = useUser();
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement>(null);
 
@@ -75,15 +78,31 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
                 className={`p-2 rounded-lg transition-colors flex items-center gap-2 ${
                   currentView === 'chat' ? 'bg-white/10 text-islamic-gold' : 'hover:bg-white/5'
                 }`}
+                title={t('mahdiyar.nav.chat')}
               >
                 <MessageSquare size={18} />
                 <span className="hidden sm:inline text-sm">{t('mahdiyar.nav.chat')}</span>
+              </button>
+              <button
+                onClick={() => onViewChange('profile')}
+                className={`p-2 rounded-lg transition-colors flex items-center gap-2 ${
+                  currentView === 'profile' ? 'bg-white/10 text-islamic-gold' : 'hover:bg-white/5'
+                }`}
+                title={t('mahdiyar.nav.profile')}
+              >
+                {profile.avatar ? (
+                    <UserAvatar avatarId={profile.avatar} size={20} className="rounded-full border border-white/20 bg-white/10" />
+                ) : (
+                    <UserCircle size={18} />
+                )}
+                <span className="hidden sm:inline text-sm">{t('mahdiyar.nav.profile')}</span>
               </button>
               <button
                 onClick={() => onViewChange('proposal')}
                 className={`p-2 rounded-lg transition-colors flex items-center gap-2 ${
                   currentView === 'proposal' ? 'bg-white/10 text-islamic-gold' : 'hover:bg-white/5'
                 }`}
+                title={t('mahdiyar.nav.proposal')}
               >
                 <Info size={18} />
                 <span className="hidden sm:inline text-sm">{t('mahdiyar.nav.proposal')}</span>

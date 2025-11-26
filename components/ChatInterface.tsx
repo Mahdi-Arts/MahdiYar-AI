@@ -1,14 +1,16 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Sparkles, AlertCircle, Mic, Headphones, Zap, Brain, Globe, Loader2, Trash2, Settings, X, RotateCcw, User, UserRound, Check, Search } from 'lucide-react';
-import { Message, ChatMode, VoiceSettings } from '../types';
+import { Send, Sparkles, AlertCircle, Mic, Headphones, Zap, Brain, Globe, Loader2, Trash2, Settings, X, RotateCcw, Search, Check, UserRound, User } from 'lucide-react';
+import { Message, ChatMode, ChatSession } from '../types';
 import { sendMessageToGemini, transcribeAudio } from '../services/geminiService';
 import { MessageBubble } from './MessageBubble';
 import { LiveSession } from './LiveSession';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useUser } from '../contexts/UserContext';
 
 export const ChatInterface: React.FC = () => {
   const { t, language, dir } = useLanguage();
+  const { voiceSettings, setVoiceSettings, activeSessionId, setActiveSessionId } = useUser();
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -17,55 +19,131 @@ export const ChatInterface: React.FC = () => {
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mode, setMode] = useState<ChatMode>('research');
-  const [voiceSettings, setVoiceSettings] = useState<VoiceSettings>({ name: 'Kore', speed: 1.0 });
   const [isResetConfirming, setIsResetConfirming] = useState(false);
   const [isClearConfirming, setIsClearConfirming] = useState(false);
   
-  const [messages, setMessages] = useState<Message[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('chat_history');
-      if (saved) {
-        try {
-          return JSON.parse(saved);
-        } catch (e) {
-          console.error("Failed to load chat history", e);
-        }
-      }
-    }
-    return [];
-  });
+  const [messages, setMessages] = useState<Message[]>([]);
 
   const bottomRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mimeTypeRef = useRef<string>('audio/webm');
 
-  // Initialize or update welcome message
+  // 1. Initialize Session (Migration & Load)
   useEffect(() => {
-    const welcomeText = t('mahdiyar.messages.welcome');
-    
-    setMessages(prevMessages => {
-      if (prevMessages.length === 0) {
-        return [{
-          id: 'welcome',
-          role: 'model',
-          text: welcomeText,
-          timestamp: Date.now(),
-        }];
-      } else if (prevMessages.length === 1 && prevMessages[0].id === 'welcome') {
-        return [{
-          ...prevMessages[0],
-          text: welcomeText
-        }];
-      }
-      return prevMessages;
-    });
-  }, [language, t]);
+    const initializeSession = () => {
+        let sessions: ChatSession[] = [];
+        try {
+            const savedSessions = localStorage.getItem('chat_sessions');
+            if (savedSessions) {
+                sessions = JSON.parse(savedSessions);
+            } else {
+                // Migration: Check for legacy 'chat_history'
+                const legacyHistory = localStorage.getItem('chat_history');
+                if (legacyHistory) {
+                    const legacyMessages: Message[] = JSON.parse(legacyHistory);
+                    if (legacyMessages.length > 0) {
+                        const legacySession: ChatSession = {
+                            id: 'legacy-' + Date.now(),
+                            title: 'Saved Conversation',
+                            messages: legacyMessages,
+                            lastUpdated: Date.now()
+                        };
+                        sessions = [legacySession];
+                        localStorage.setItem('chat_sessions', JSON.stringify(sessions));
+                        localStorage.removeItem('chat_history'); // Clean up
+                    }
+                }
+            }
+        } catch (e) {
+            console.error("Error loading sessions:", e);
+        }
 
-  // Persist chat history
-  useEffect(() => {
-    localStorage.setItem('chat_history', JSON.stringify(messages));
-  }, [messages]);
+        // If we have an activeSessionId, try to load it
+        if (activeSessionId) {
+            const currentSession = sessions.find(s => s.id === activeSessionId);
+            if (currentSession) {
+                setMessages(currentSession.messages);
+                return;
+            }
+        }
+
+        // If no active ID or ID not found, create a NEW one or load the most recent
+        if (sessions.length === 0) {
+            // Totally new user or reset
+            startNewSession();
+        } else if (!activeSessionId) {
+            // Default to most recent if not explicitly navigating
+            // But per requirement 1, user might want new chat. 
+            // The requirement says "New Chat button should start empty". 
+            // If we just landed here, let's check if we should show empty or last.
+            // Usually apps show last conversation. Let's show last for continuity, 
+            // but `ProfileView` handles the "New Chat" logic by setting a new ID.
+            const lastSession = sessions.sort((a, b) => b.lastUpdated - a.lastUpdated)[0];
+            setActiveSessionId(lastSession.id);
+            setMessages(lastSession.messages);
+        } else {
+            // Active ID set (e.g. from Profile "New Chat"), but not in list yet -> New Session
+            setMessages([getWelcomeMessage()]);
+        }
+    };
+
+    initializeSession();
+  }, [activeSessionId]);
+
+  const getWelcomeMessage = (): Message => ({
+      id: 'welcome',
+      role: 'model',
+      text: t('mahdiyar.messages.welcome'),
+      timestamp: Date.now(),
+  });
+
+  const startNewSession = () => {
+      const newId = Date.now().toString();
+      setActiveSessionId(newId);
+      setMessages([getWelcomeMessage()]);
+  };
+
+  // 2. Save Messages to Session
+  const saveMessagesToSession = (newMessages: Message[]) => {
+      try {
+          const savedSessions = localStorage.getItem('chat_sessions');
+          let sessions: ChatSession[] = savedSessions ? JSON.parse(savedSessions) : [];
+          
+          const currentId = activeSessionId || Date.now().toString();
+          if (!activeSessionId) setActiveSessionId(currentId);
+
+          const existingIndex = sessions.findIndex(s => s.id === currentId);
+          
+          // Generate title from first user message if possible
+          let title = t('mahdiyar.profile.new_chat');
+          const firstUserMsg = newMessages.find(m => m.role === 'user');
+          if (firstUserMsg) {
+              title = firstUserMsg.text.slice(0, 40) + (firstUserMsg.text.length > 40 ? '...' : '');
+          } else if (existingIndex >= 0) {
+              title = sessions[existingIndex].title;
+          }
+
+          const updatedSession: ChatSession = {
+              id: currentId,
+              title: title,
+              messages: newMessages,
+              lastUpdated: Date.now(),
+              preview: newMessages[newMessages.length - 1]?.text.slice(0, 60)
+          };
+
+          if (existingIndex >= 0) {
+              sessions[existingIndex] = updatedSession;
+          } else {
+              sessions.push(updatedSession);
+          }
+
+          localStorage.setItem('chat_sessions', JSON.stringify(sessions));
+          setMessages(newMessages);
+      } catch (e) {
+          console.error("Error saving session:", e);
+      }
+  };
 
   // Auto scroll to bottom
   useEffect(() => {
@@ -83,16 +161,11 @@ export const ChatInterface: React.FC = () => {
 
   const handleClearHistory = () => {
     if (isClearConfirming) {
-      const initialMsg: Message = {
-        id: 'welcome',
-        role: 'model',
-        text: t('mahdiyar.messages.welcome'),
-        timestamp: Date.now(),
-      };
-      setMessages([initialMsg]);
+      const initialMsg = getWelcomeMessage();
+      // Clear ONLY current session
+      saveMessagesToSession([initialMsg]);
       setSearchQuery('');
       setIsSearchVisible(false);
-      localStorage.setItem('chat_history', JSON.stringify([initialMsg]));
       setIsClearConfirming(false);
     } else {
       setIsClearConfirming(true);
@@ -113,13 +186,13 @@ export const ChatInterface: React.FC = () => {
     // Optimistically update UI
     const newHistory = [...messages, userMsg];
     setMessages(newHistory);
+    saveMessagesToSession(newHistory); // Save immediately so title updates
     setInput('');
     setIsLoading(true);
     setSearchQuery('');
     setIsSearchVisible(false);
 
     try {
-      // Pass the updated history including the new user message
       const response = await sendMessageToGemini(userMsg.text, newHistory, mode, language);
       
       const modelMsg: Message = {
@@ -129,7 +202,9 @@ export const ChatInterface: React.FC = () => {
         sources: response.sources,
         timestamp: Date.now(),
       };
-      setMessages((prev) => [...prev, modelMsg]);
+      const finalHistory = [...newHistory, modelMsg];
+      setMessages(finalHistory);
+      saveMessagesToSession(finalHistory);
     } catch (error) {
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
@@ -138,7 +213,9 @@ export const ChatInterface: React.FC = () => {
         isError: true,
         timestamp: Date.now(),
       };
-      setMessages((prev) => [...prev, errorMsg]);
+      const finalHistory = [...newHistory, errorMsg];
+      setMessages(finalHistory);
+      saveMessagesToSession(finalHistory);
     } finally {
       setIsLoading(false);
     }
@@ -363,16 +440,17 @@ export const ChatInterface: React.FC = () => {
         <div className="relative flex items-end gap-3 max-w-3xl mx-auto">
           <div className="flex-1 relative flex items-center">
             {isRecording ? (
-                <div className="w-full h-14 bg-white dark:bg-gray-800 rounded-2xl border border-red-200 dark:border-red-900/50 flex items-center px-4 gap-4 shadow-inner transition-colors">
-                    <span className="text-red-500 font-bold text-sm animate-pulse whitespace-nowrap">
+                <div className="w-full h-14 bg-white dark:bg-gray-800 rounded-2xl border border-red-200 dark:border-red-900/50 flex items-center px-4 shadow-inner transition-colors overflow-hidden">
+                    <span className="text-red-500 font-bold text-sm animate-pulse whitespace-nowrap ml-2">
                         {t('mahdiyar.chat.listening')}
                     </span>
-                    <div className="flex items-center gap-1 h-6">
-                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_1s_ease-in-out_infinite]" style={{ height: '12px' }}></div>
-                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_1.2s_ease-in-out_infinite]" style={{ height: '20px', animationDelay: '0.1s' }}></div>
-                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_0.8s_ease-in-out_infinite]" style={{ height: '16px', animationDelay: '0.2s' }}></div>
-                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_1.1s_ease-in-out_infinite]" style={{ height: '24px', animationDelay: '0.3s' }}></div>
-                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_0.9s_ease-in-out_infinite]" style={{ height: '14px', animationDelay: '0.4s' }}></div>
+                    <div className="flex items-center gap-0.5 h-8 mx-4">
+                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_0.8s_ease-in-out_infinite]" style={{ height: '40%' }}></div>
+                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_1.2s_ease-in-out_infinite]" style={{ height: '80%' }}></div>
+                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_1.0s_ease-in-out_infinite]" style={{ height: '60%' }}></div>
+                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_0.6s_ease-in-out_infinite]" style={{ height: '100%' }}></div>
+                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_1.5s_ease-in-out_infinite]" style={{ height: '50%' }}></div>
+                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_0.9s_ease-in-out_infinite]" style={{ height: '70%' }}></div>
                     </div>
                 </div>
             ) : (
@@ -381,7 +459,7 @@ export const ChatInterface: React.FC = () => {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder={t('mahdiyar.chat.placeholder')}
-                  className={`w-full p-4 rounded-2xl border-gray-300 dark:border-gray-600 border focus:border-islamic-light focus:ring-1 focus:ring-islamic-light resize-none h-14 max-h-32 focus:outline-none shadow-sm text-sm bg-white dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 transition-colors ${dir === 'rtl' ? 'pl-14' : 'pr-14'}`}
+                  className={`w-full py-4 rounded-2xl border-gray-300 dark:border-gray-600 border focus:border-islamic-light focus:ring-1 focus:ring-islamic-light resize-none h-14 max-h-32 focus:outline-none shadow-sm text-sm bg-white dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 transition-colors ${dir === 'rtl' ? 'pl-16 pr-4' : 'pr-16 pl-4'}`}
                   disabled={isLoading}
                   rows={1}
                 />

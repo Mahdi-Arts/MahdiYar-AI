@@ -1,8 +1,11 @@
+
 import React, { useState } from 'react';
 import { Message, VoiceSettings } from '../types';
 import { User, Bot, ExternalLink, Book, Volume2, Loader2, Share2 } from 'lucide-react';
 import { generateSpeech } from '../services/geminiService';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useUser } from '../contexts/UserContext';
+import { UserAvatar } from './AvatarSystem';
 
 interface MessageBubbleProps {
   message: Message;
@@ -12,6 +15,7 @@ interface MessageBubbleProps {
 
 export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSettings = { name: 'Kore', speed: 1.0 }, highlightTerm = '' }) => {
   const { t } = useLanguage();
+  const { profile } = useUser();
   const isUser = message.role === 'user';
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
@@ -103,12 +107,18 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSett
       <div className={`flex max-w-[90%] md:max-w-[80%] gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
         
         {/* Avatar */}
-        <div className={`w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm mt-1 transition-all duration-300 ${
+        <div className={`w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm mt-1 transition-all duration-300 overflow-hidden ${
           isUser 
             ? 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-gray-600' 
             : 'bg-islamic-dark text-islamic-gold border-2 border-islamic-gold/20 ring-2 ring-islamic-light/10'
         }`}>
-          {isUser ? <User size={18} strokeWidth={2} /> : <Bot size={20} strokeWidth={2} />}
+          {isUser ? (
+             profile.avatar ? (
+                 <UserAvatar avatarId={profile.avatar} size="100%" />
+             ) : (
+                 <User size={18} strokeWidth={2} />
+             )
+          ) : <Bot size={20} strokeWidth={2} />}
         </div>
 
         <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
