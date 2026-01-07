@@ -1,11 +1,11 @@
 
 import React, { useState } from 'react';
 import { Message, VoiceSettings } from '../types';
-import { User, Bot, ExternalLink, Book, Volume2, Loader2, Share2 } from 'lucide-react';
+import { ExternalLink, Book, Volume2, Loader2, Share2, Download } from 'lucide-react';
 import { generateSpeech } from '../services/geminiService';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useUser } from '../contexts/UserContext';
-import { UserAvatar } from './AvatarSystem';
+import { IslamicAvatar } from './AvatarSystem';
 
 interface MessageBubbleProps {
   message: Message;
@@ -25,7 +25,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSett
 
     setIsLoadingAudio(true);
     try {
-        const rawPcmBuffer = await generateSpeech(message.text, voiceSettings);
+        const textToRead = message.text || "Image generated.";
+        const rawPcmBuffer = await generateSpeech(textToRead, voiceSettings);
         
         const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
         const audioContext = new AudioContextClass({ sampleRate: 24000 });
@@ -102,33 +103,55 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSett
     );
   };
 
+  const handleDownloadImage = (base64Data: string) => {
+    const link = document.createElement('a');
+    link.href = `data:image/jpeg;base64,${base64Data}`;
+    link.download = `mahdiyar-image-${Date.now()}.jpg`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-2 duration-300`}>
       <div className={`flex max-w-[90%] md:max-w-[80%] gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
         
-        {/* Avatar */}
-        <div className={`w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm mt-1 transition-all duration-300 overflow-hidden ${
-          isUser 
-            ? 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-gray-600' 
-            : 'bg-islamic-dark text-islamic-gold border-2 border-islamic-gold/20 ring-2 ring-islamic-light/10'
-        }`}>
-          {isUser ? (
-             profile.avatar ? (
-                 <UserAvatar avatarId={profile.avatar} size="100%" />
-             ) : (
-                 <User size={18} strokeWidth={2} />
-             )
-          ) : <Bot size={20} strokeWidth={2} />}
+        {/* Aesthetic Avatar */}
+        <div className="flex-shrink-0 mt-1">
+             <IslamicAvatar 
+                id={isUser ? (profile.name || 'user') : 'bot'} 
+                type={isUser ? 'user' : 'bot'} 
+                size={40} 
+                className="shadow-md border-2 border-white dark:border-gray-700"
+             />
         </div>
 
         <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
-          <div className={`px-4 py-3 rounded-2xl shadow-sm text-sm md:text-base leading-relaxed transition-colors ${
+          <div className={`px-4 py-3 rounded-2xl shadow-sm text-sm md:text-base leading-relaxed transition-colors overflow-hidden ${
             isUser 
               ? 'bg-islamic-light text-white rounded-tr-none' 
               : message.isError 
                 ? 'bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-200 border border-red-100 dark:border-red-900/30 rounded-tl-none'
                 : 'bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 border border-gray-100 dark:border-gray-600 rounded-tl-none'
           }`}>
+            {/* Attached/Generated Image */}
+            {message.image && (
+                <div className="mb-3 relative group">
+                    <img 
+                        src={`data:image/jpeg;base64,${message.image}`} 
+                        alt="Content" 
+                        className="rounded-lg max-w-full h-auto max-h-64 object-cover border border-black/10 dark:border-white/10"
+                    />
+                    <button 
+                        onClick={() => handleDownloadImage(message.image!)}
+                        className="absolute top-2 right-2 p-1.5 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/70"
+                        title="Download Image"
+                    >
+                        <Download size={14} />
+                    </button>
+                </div>
+            )}
+
             <p className="whitespace-pre-wrap">
                 {renderHighlightedText(message.text, highlightTerm)}
             </p>

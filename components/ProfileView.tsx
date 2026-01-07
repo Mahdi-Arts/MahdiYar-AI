@@ -2,14 +2,13 @@
 import React, { useState, useEffect } from 'react';
 import { 
   User, Settings, BarChart2, Volume2, UserRound, Globe, History, Calendar, 
-  MessageSquare, Trash2, Moon, Sun, Download, ShieldAlert, Save, Camera, X, 
-  Check, Plus, MessageCircle, AlertCircle, ChevronLeft, ChevronRight 
+  MessageSquare, Trash2, Moon, Sun, Download, ShieldAlert, Save, X, 
+  Plus, MessageCircle, AlertCircle, ChevronRight, UserCircle 
 } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { AppView, ChatSession } from '../types';
-import { AVATAR_PRESETS, UserAvatar } from './AvatarSystem';
 
 interface ProfileViewProps {
   onViewChange?: (view: AppView) => void;
@@ -23,7 +22,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
   const [stats, setStats] = useState({ totalMessages: 0, lastActive: '' });
   const [nameInput, setNameInput] = useState(profile.name);
   const [sessions, setSessions] = useState<ChatSession[]>([]);
-  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [isResetAllConfirming, setIsResetAllConfirming] = useState(false);
   const [isClearHistoryConfirming, setIsClearHistoryConfirming] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
@@ -111,7 +109,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
         localStorage.setItem('chat_sessions', JSON.stringify(newSessions));
         loadData();
         setDeleteConfirmId(null);
-        // If deleting active session, clear active ID if it matches
         if (typeof window !== 'undefined' && localStorage.getItem('activeSessionId') === sessionId) {
              setActiveSessionId(null);
         }
@@ -124,7 +121,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
   const handleClearHistory = () => {
       if (isClearHistoryConfirming) {
           localStorage.removeItem('chat_sessions');
-          localStorage.removeItem('chat_history'); // Just in case
+          localStorage.removeItem('chat_history');
           setStats({ totalMessages: 0, lastActive: '-' });
           setSessions([]);
           setIsClearHistoryConfirming(false);
@@ -139,7 +136,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
     if (isResetAllConfirming) {
         localStorage.clear();
         
-        updateProfile({ name: '', avatar: undefined, joinedAt: Date.now() });
+        updateProfile({ name: '', joinedAt: Date.now() });
         setNameInput('');
         setVoiceSettings({ name: 'Kore', speed: 1.0 });
         setLanguage('fa');
@@ -155,13 +152,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
         setTimeout(() => setIsResetAllConfirming(false), 3000);
     }
   };
-
-  const selectAvatar = (id: string) => {
-      updateProfile({ avatar: id });
-  };
   
   const handleNewChat = () => {
-      // Set active ID to a new ID, ChatInterface will handle creation
       const newId = Date.now().toString();
       setActiveSessionId(newId);
       if (onViewChange) onViewChange('chat');
@@ -189,13 +181,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
                  <User size={150} />
              </div>
              
-             <div className="relative group cursor-pointer" onClick={() => setIsAvatarModalOpen(true)}>
-                <div className="w-24 h-24 rounded-2xl bg-white dark:bg-gray-800 flex items-center justify-center shadow-xl ring-4 ring-white dark:ring-gray-800 z-10 transition-transform transform group-hover:scale-105 overflow-hidden">
-                    <UserAvatar avatarId={profile.avatar} size="100%" className="w-full h-full" />
-                </div>
-                <div className="absolute bottom-0 right-0 bg-white dark:bg-gray-700 rounded-full p-1.5 shadow-md z-20 border border-gray-200 dark:border-gray-600 text-islamic-dark dark:text-islamic-gold hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
-                    <Camera size={16} />
-                </div>
+             <div className="w-20 h-20 rounded-2xl bg-white dark:bg-gray-800 flex items-center justify-center shadow-lg ring-4 ring-white dark:ring-gray-800 z-10 text-islamic-dark dark:text-islamic-gold">
+                <UserCircle size={64} strokeWidth={1.5} />
              </div>
              
              <div className="z-10 flex-1">
@@ -206,34 +193,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
                  </p>
              </div>
         </div>
-
-        {/* Avatar Selection Modal */}
-        {isAvatarModalOpen && (
-            <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-                <div className="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl w-full max-w-xl flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 animate-in zoom-in-95 slide-in-from-bottom-4 duration-300">
-                    <div className="px-5 py-4 border-b dark:border-gray-700 flex justify-between items-center bg-gray-50/80 dark:bg-gray-800/80 backdrop-blur sticky top-0 z-20">
-                        <h3 className="text-lg font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
-                            <Camera size={20} className="text-islamic-gold" />
-                            {t('mahdiyar.profile.change_avatar')}
-                        </h3>
-                        <button onClick={() => setIsAvatarModalOpen(false)} className="p-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-gray-500 dark:text-gray-400"><X size={20} /></button>
-                    </div>
-                    <div className="p-6 bg-white dark:bg-gray-900 overflow-y-auto">
-                        <div className="grid grid-cols-4 gap-4">
-                            {AVATAR_PRESETS.map((avatar) => (
-                                <button key={avatar.id} onClick={() => selectAvatar(avatar.id)} className={`group relative aspect-square rounded-2xl transition-all duration-300 outline-none ${profile.avatar === avatar.id ? 'ring-4 ring-islamic-gold ring-offset-2 dark:ring-offset-gray-900 shadow-xl scale-105 z-10' : 'opacity-70 hover:opacity-100 hover:scale-105 hover:shadow-md hover:ring-2 hover:ring-islamic-gold/20'}`}>
-                                    <UserAvatar avatarId={avatar.id} size="100%" className="rounded-2xl shadow-sm" />
-                                    {profile.avatar === avatar.id && (<div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none animate-in zoom-in duration-300"><div className="bg-islamic-gold text-white rounded-full p-1.5 shadow-lg backdrop-blur-sm bg-opacity-90"><Check size={20} strokeWidth={3} /></div></div>)}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                    <div className="p-4 bg-gray-50 dark:bg-gray-800 border-t dark:border-gray-700 flex justify-end">
-                        <button onClick={() => setIsAvatarModalOpen(false)} className="px-6 py-2 bg-islamic-dark text-white rounded-xl font-bold shadow hover:bg-islamic-light transition-colors active:scale-95 text-sm">{t('mahdiyar.settings.close')}</button>
-                    </div>
-                </div>
-            </div>
-        )}
 
         <div className="p-6 md:p-8 grid gap-8">
             {/* 1. Personal Info */}
@@ -366,7 +325,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
                     </div>
                     
                     <div className="space-y-2">
-                        {/* Session Items */}
                         {sessions.length > 0 ? (
                             sessions.map((session) => (
                                 <div 
@@ -386,7 +344,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
                                         </div>
                                     </div>
                                     
-                                    {/* Navigation & Delete (Justify Between effect) */}
                                     <div className="flex items-center gap-2 pl-2">
                                         <div className={`text-gray-300 dark:text-gray-600 ${dir === 'rtl' ? 'rotate-180' : ''}`}>
                                             <ChevronRight size={16} />
@@ -428,7 +385,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
                 </h2>
                 
                 <div className="grid md:grid-cols-2 gap-4">
-                    {/* Export */}
                     <button 
                         onClick={handleExport}
                         disabled={stats.totalMessages === 0}
@@ -443,7 +399,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
                         </div>
                     </button>
 
-                    {/* Danger Zone */}
                     <div className="bg-red-50 dark:bg-red-900/10 rounded-2xl p-5 border border-red-100 dark:border-red-900/30">
                         <h3 className="text-sm font-bold text-red-700 dark:text-red-400 mb-4 flex items-center gap-2">
                             <ShieldAlert size={16} />

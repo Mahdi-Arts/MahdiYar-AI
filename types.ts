@@ -12,6 +12,7 @@ export interface Message {
   id: string;
   role: 'user' | 'model';
   text: string;
+  image?: string; // Base64 string for image attachment
   sources?: Source[];
   isError?: boolean;
   timestamp: number;

@@ -1,3 +1,4 @@
+
 import { GoogleGenAI, Modality } from "@google/genai";
 import { Message, Source, ChatMode, VoiceSettings } from "../types";
 
@@ -39,51 +40,86 @@ export const sendMessageToGemini = async (
   prompt: string,
   history: Message[],
   mode: ChatMode,
-  language: string
-): Promise<{ text: string; sources: Source[] }> => {
+  language: string,
+  image?: string // Base64 string
+): Promise<{ text: string; sources: Source[]; generatedImage?: string }> => {
   try {
-    // Construct a chat-like prompt context
-    const conversationHistory = history
-      .map((msg) => `${msg.role === 'user' ? 'User' : 'MahdiYar'}: ${msg.text}`)
-      .join('\n');
-    
-    const fullPrompt = `${conversationHistory}\nUser: ${prompt}\nMahdiYar:`;
-
     let modelName = 'gemini-2.5-flash';
     let config: any = {
       systemInstruction: getSystemInstruction(language),
     };
 
-    // Configure based on mode
-    switch (mode) {
-      case 'fast':
-        // Low latency, no tools
-        modelName = 'gemini-flash-lite-latest';
-        break;
-      
-      case 'research':
-        // Standard flash with Grounding
-        modelName = 'gemini-2.5-flash';
-        config.tools = [{ googleSearch: {} }];
-        break;
+    let contents: any = '';
 
-      case 'deep':
-        // Reasoning model with thinking budget
-        modelName = 'gemini-3-pro-preview';
-        config.thinkingConfig = { thinkingBudget: 32768 };
-        // Note: maxOutputTokens should not be set when using thinkingBudget
-        break;
+    // If image is provided, use the image model and structure the content
+    if (image) {
+      modelName = 'gemini-2.5-flash-image';
+      // For image editing, we don't need system instruction as strictly, or it might conflict slightly
+      // But keeping it for tone is fine.
+      contents = {
+        parts: [
+          {
+            inlineData: {
+              mimeType: 'image/jpeg', // Assuming JPEG for simplicity, can be dynamic
+              data: image
+            }
+          },
+          {
+            text: prompt || "Edit this image"
+          }
+        ]
+      };
+      // Nano Banana series doesn't support systemInstruction in the same way sometimes, 
+      // but for consistency with the SDK we try to keep config minimal for images if needed.
+    } else {
+      // Standard Text Flow
+      const conversationHistory = history
+        .map((msg) => `${msg.role === 'user' ? 'User' : 'MahdiYar'}: ${msg.text}`)
+        .join('\n');
+      contents = `${conversationHistory}\nUser: ${prompt}\nMahdiYar:`;
+
+      // Configure based on mode (Only for text models)
+      switch (mode) {
+        case 'fast':
+          modelName = 'gemini-flash-lite-latest';
+          break;
+        case 'research':
+          modelName = 'gemini-2.5-flash';
+          config.tools = [{ googleSearch: {} }];
+          break;
+        case 'deep':
+          modelName = 'gemini-3-pro-preview';
+          config.thinkingConfig = { thinkingBudget: 32768 };
+          break;
+      }
     }
 
     const response = await ai.models.generateContent({
       model: modelName,
-      contents: fullPrompt,
+      contents: contents,
       config: config,
     });
 
-    const text = response.text || "Sorry, I could not generate a response.";
+    let text = "";
+    let generatedImage: string | undefined;
+
+    // Parse response for both text and image parts
+    if (response.candidates && response.candidates[0].content && response.candidates[0].content.parts) {
+      for (const part of response.candidates[0].content.parts) {
+        if (part.text) {
+          text += part.text;
+        }
+        if (part.inlineData) {
+          generatedImage = part.inlineData.data;
+        }
+      }
+    }
     
-    // Extract grounding metadata
+    if (!text && !generatedImage) {
+      text = "Sorry, I could not generate a response.";
+    }
+    
+    // Extract grounding metadata (only for text/search models usually)
     const sources: Source[] = [];
     const groundingChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks;
 
@@ -105,7 +141,7 @@ export const sendMessageToGemini = async (
       ))
     );
 
-    return { text, sources: uniqueSources };
+    return { text, sources: uniqueSources, generatedImage };
 
   } catch (error) {
     console.error("Gemini API Error:", error);

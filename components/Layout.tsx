@@ -5,7 +5,6 @@ import { BookOpen, MessageSquare, Info, Languages, Moon, Sun, UserCircle } from 
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useUser } from '../contexts/UserContext';
-import { UserAvatar } from './AvatarSystem';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -52,18 +51,22 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900 relative overflow-hidden transition-colors duration-300" dir={dir}>
-      {/* Islamic Pattern Background Overlay */}
-      <div className="absolute inset-0 opacity-5 pointer-events-none" 
-           style={{ backgroundImage: 'radial-gradient(#0d4a3b 1px, transparent 1px)', backgroundSize: '20px 20px' }}>
+    <div className="min-h-screen flex flex-col bg-islamic-bg dark:bg-gray-900 relative overflow-hidden transition-colors duration-300" dir={dir}>
+      {/* Islamic Geometric Pattern Background Overlay */}
+      <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05] pointer-events-none" 
+           style={{ 
+               backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230d4a3b' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+               backgroundSize: '60px 60px' 
+           }}>
       </div>
 
       {/* Header */}
       <header className="bg-islamic-dark text-white shadow-lg z-10 sticky top-0 border-b border-white/10">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => onViewChange('chat')}>
-            <div className="w-10 h-10 bg-islamic-gold rounded-full flex items-center justify-center shadow-md border-2 border-white/20 text-islamic-dark">
-              <BookOpen size={20} />
+            <div className="w-10 h-10 bg-islamic-gold rounded-full flex items-center justify-center shadow-md border-2 border-white/20 text-islamic-dark relative overflow-hidden group">
+               <div className="absolute inset-0 bg-white/10 scale-0 group-hover:scale-100 transition-transform rounded-full"></div>
+               <BookOpen size={20} />
             </div>
             <div>
               <h1 className="font-bold text-xl leading-none">{t('mahdiyar.app.title')}</h1>
@@ -90,11 +93,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
                 }`}
                 title={t('mahdiyar.nav.profile')}
               >
-                {profile.avatar ? (
-                    <UserAvatar avatarId={profile.avatar} size={20} className="rounded-full border border-white/20 bg-white/10" />
-                ) : (
-                    <UserCircle size={18} />
-                )}
+                <UserCircle size={18} />
                 <span className="hidden sm:inline text-sm">{t('mahdiyar.nav.profile')}</span>
               </button>
               <button

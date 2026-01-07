@@ -5,7 +5,6 @@ import { VoiceSettings } from '../types';
 interface UserProfile {
   name: string;
   joinedAt: number;
-  avatar?: string;
 }
 
 interface UserContextType {
