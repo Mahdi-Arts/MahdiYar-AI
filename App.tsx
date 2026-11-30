@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import { ChatInterface } from './components/ChatInterface';
 import { ProposalView } from './components/ProposalView';
 import { ProfileView } from './components/ProfileView';
+import { PreviewView } from './components/PreviewView';
 import { AppView } from './types';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { ThemeProvider } from './contexts/ThemeContext';
@@ -20,6 +21,8 @@ export default function App() {
         return <ProposalView />;
       case 'profile':
         return <ProfileView onViewChange={setCurrentView} />;
+      case 'preview':
+        return <PreviewView />;
       default:
         return <ChatInterface />;
     }

@@ -29,3 +29,10 @@ after a separately reviewed server-side integration is configured.
 
 The UI can be previewed locally; AI features remain unavailable until a secure
 server-side provider integration is implemented.
+
+The **Preview** tab contains three fixed synthetic scenarios for account help,
+product guidance, and religious questions. It does not call AI, send network
+requests, read account data, access the microphone or files, or save chat input.
+The religious example intentionally provides no answer or citation while no
+reviewed source collection is configured. These examples are not live service
+capabilities.

@@ -1,5 +1,5 @@
 
-export type AppView = 'chat' | 'proposal' | 'profile';
+export type AppView = 'chat' | 'proposal' | 'profile' | 'preview';
 
 export type ChatMode = 'fast' | 'research' | 'deep';
 

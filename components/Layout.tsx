@@ -1,7 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { AppView } from '../types';
-import { BookOpen, MessageSquare, Info, Languages, Moon, Sun, UserCircle } from 'lucide-react';
+import { BookOpen, MessageSquare, Info, Languages, Moon, Sun, UserCircle, PanelsTopLeft } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useUser } from '../contexts/UserContext';
@@ -76,6 +76,16 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
 
           <div className="flex items-center gap-2 md:gap-3">
             <nav className="flex gap-1 md:gap-2">
+              <button
+                onClick={() => onViewChange('preview')}
+                className={`p-2 rounded-lg transition-colors flex items-center gap-2 ${
+                  currentView === 'preview' ? 'bg-white/10 text-islamic-gold' : 'hover:bg-white/5'
+                }`}
+                title={language === 'en' ? 'Safe preview' : 'پیش‌نمایش امن'}
+              >
+                <PanelsTopLeft size={18} />
+                <span className="hidden sm:inline text-sm">{language === 'en' ? 'Preview' : 'پیش‌نمایش'}</span>
+              </button>
               <button
                 onClick={() => onViewChange('chat')}
                 className={`p-2 rounded-lg transition-colors flex items-center gap-2 ${
