@@ -1,7 +1,5 @@
 {
   "name": "Mahdiyar AI",
   "description": "A RAG-based Islamic AI Assistant specialized in answering religious questions using authentic sources.",
-  "requestFramePermissions": [
-    "microphone"
-  ]
+  "requestFramePermissions": []
 }

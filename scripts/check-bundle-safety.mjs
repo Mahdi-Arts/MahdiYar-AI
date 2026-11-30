@@ -3,6 +3,8 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const output = path.resolve('dist');
+const metadata = JSON.parse(await readFile(path.resolve('metadata.json'), 'utf8'));
+assert.deepEqual(metadata.requestFramePermissions, [], 'browser app must not request unused microphone or camera permissions');
 const files = [];
 async function collect(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
