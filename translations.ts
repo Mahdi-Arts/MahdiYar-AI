@@ -27,6 +27,7 @@ export const translations: Record<string, any> = {
         welcome: "سلام علیکم و رحمة الله. من مَهدی‌یار هستم، دستیار هوشمند شما. هر سوالی در زمینه معارف اسلامی، احکام یا تاریخ اسلام دارید بپرسید تا با استفاده از منابع معتبر پاسخ دهم.",
         error_generic: "خطایی رخ داد",
         error_network: "متاسفانه در برقراری ارتباط خطایی رخ داد. لطفاً اتصال اینترنت خود را بررسی کنید.",
+        ai_unavailable: "سرویس هوش مصنوعی هنوز از طریق سرور امن پیکربندی نشده است؛ هیچ محتوایی ارسال نشد.",
         sources: "منابع مورد استفاده:",
         transcription_failed: "تبدیل صدا به متن ناموفق بود."
       },
@@ -70,6 +71,7 @@ export const translations: Record<string, any> = {
         muted: "میکروفون خاموش است",
         wait: "لطفاً صبر کنید",
         error: "خطا در اتصال",
+        unavailable: "سرویس هوش مصنوعی امن هنوز پیکربندی نشده است. میکروفون فعال یا صدایی ارسال نشد.",
         back: "بازگشت"
       },
       profile: {
@@ -162,6 +164,7 @@ export const translations: Record<string, any> = {
         welcome: "Peace be upon you. I am MahdiYar, your smart assistant. Ask any question regarding Islamic teachings, rulings, or history, and I will answer using authentic sources.",
         error_generic: "An error occurred",
         error_network: "Unfortunately, a connection error occurred. Please check your internet connection.",
+        ai_unavailable: "The AI service is not configured through a secure server yet; no content was sent.",
         sources: "Sources used:",
         transcription_failed: "Audio transcription failed."
       },
@@ -205,6 +208,7 @@ export const translations: Record<string, any> = {
         muted: "Microphone is muted",
         wait: "Please wait",
         error: "Connection Error",
+        unavailable: "Secure AI service is not configured yet. No microphone or audio was used.",
         back: "Back"
       },
       profile: {

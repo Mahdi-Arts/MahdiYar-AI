@@ -204,7 +204,9 @@ export const ChatInterface: React.FC = () => {
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
         role: 'model',
-        text: t('mahdiyar.messages.error_network'),
+        text: error instanceof Error && error.name === 'AI_PROVIDER_UNAVAILABLE'
+          ? t('mahdiyar.messages.ai_unavailable')
+          : t('mahdiyar.messages.error_network'),
         isError: true,
         timestamp: Date.now(),
       };
