@@ -2,7 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, Search, Mic, Headphones, Brain, Globe, Loader2, Trash2, Settings, X, RotateCcw, Paperclip, Image as ImageIcon } from 'lucide-react';
 import { Message, ChatMode, ChatSession } from '../types';
-import { sendMessageToGemini, transcribeAudio } from '../services/geminiService';
+import { AI_PROVIDER_CONFIGURED, sendMessageToGemini, transcribeAudio } from '../services/geminiService';
 import { MessageBubble } from './MessageBubble';
 import { LiveSession } from './LiveSession';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -226,6 +226,20 @@ export const ChatInterface: React.FC = () => {
   };
 
   const startRecording = async () => {
+    if (!AI_PROVIDER_CONFIGURED) {
+        const unavailableMessage: Message = {
+            id: Date.now().toString(),
+            role: 'model',
+            text: t('mahdiyar.messages.ai_unavailable'),
+            isError: true,
+            timestamp: Date.now(),
+        };
+        const updatedMessages = [...messages, unavailableMessage];
+        setMessages(updatedMessages);
+        saveMessagesToSession(updatedMessages);
+        return;
+    }
+
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         
