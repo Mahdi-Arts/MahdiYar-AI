@@ -165,7 +165,7 @@ export const ChatInterface: React.FC = () => {
   };
 
   const handleSend = async () => {
-    if ((!input.trim() && !selectedImage) || isLoading) return;
+    if (!AI_PROVIDER_CONFIGURED || ((!input.trim() && !selectedImage) || isLoading)) return;
 
     const userMsg: Message = {
       id: Date.now().toString(),
@@ -325,6 +325,7 @@ export const ChatInterface: React.FC = () => {
                 <select 
                     value={mode} 
                     onChange={(e) => setMode(e.target.value as ChatMode)}
+                    disabled={!AI_PROVIDER_CONFIGURED}
                     className="bg-white dark:bg-gray-800 border dark:border-gray-600 text-gray-700 dark:text-gray-200 text-xs rounded-lg focus:ring-islamic-light focus:border-islamic-light block p-2 outline-none cursor-pointer transition-colors"
                 >
                     <option value="research">{t('mahdiyar.modes.research')}</option>
@@ -377,6 +378,7 @@ export const ChatInterface: React.FC = () => {
                 
                 <button 
                     onClick={() => setIsLiveSessionOpen(true)}
+                    disabled={!AI_PROVIDER_CONFIGURED}
                     className="flex items-center gap-2 bg-gradient-to-r from-islamic-gold to-islamic-light text-white px-3 py-1.5 rounded-full text-xs font-bold shadow hover:shadow-md transition-transform active:scale-95"
                 >
                     <Headphones size={14} />
@@ -438,6 +440,11 @@ export const ChatInterface: React.FC = () => {
 
       {/* Input Area */}
       <div className="p-4 bg-gray-50 dark:bg-gray-900 border-t dark:border-gray-700 transition-colors duration-300">
+        {!AI_PROVIDER_CONFIGURED && (
+          <p role="status" className="mx-auto mb-3 max-w-3xl rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+            {t('mahdiyar.messages.ai_unavailable')}
+          </p>
+        )}
         {selectedImage && (
             <div className="mb-2 flex items-center gap-2 p-2 bg-white dark:bg-gray-800 rounded-lg border dark:border-gray-600 w-fit animate-in slide-in-from-bottom-2">
                 <div className="w-10 h-10 rounded overflow-hidden border border-gray-200 dark:border-gray-600">
@@ -463,9 +470,11 @@ export const ChatInterface: React.FC = () => {
               className="hidden" 
               ref={fileInputRef} 
               onChange={handleImageSelect}
+              disabled={!AI_PROVIDER_CONFIGURED}
           />
           <button
               onClick={() => fileInputRef.current?.click()}
+              disabled={!AI_PROVIDER_CONFIGURED}
               className="p-3 text-gray-400 hover:text-islamic-dark dark:hover:text-islamic-gold hover:bg-white dark:hover:bg-gray-800 rounded-full transition-colors self-center border border-transparent hover:border-gray-200 dark:hover:border-gray-700"
               title="Attach Image"
           >
@@ -494,7 +503,7 @@ export const ChatInterface: React.FC = () => {
                   onKeyDown={handleKeyDown}
                   placeholder={selectedImage ? "Describe how to edit this image..." : t('mahdiyar.chat.placeholder')}
                   className={`w-full py-4 rounded-2xl border-gray-300 dark:border-gray-600 border focus:border-islamic-light focus:ring-1 focus:ring-islamic-light resize-none h-14 max-h-32 focus:outline-none shadow-sm text-sm bg-white dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 transition-colors ${dir === 'rtl' ? 'pl-16 pr-4' : 'pr-16 pl-4'}`}
-                  disabled={isLoading}
+                  disabled={!AI_PROVIDER_CONFIGURED || isLoading}
                   rows={1}
                 />
             )}
@@ -508,7 +517,7 @@ export const ChatInterface: React.FC = () => {
                     : 'p-2 text-gray-400 hover:text-islamic-dark dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full'
                 }`}
                 title={isRecording ? "Stop Recording" : "Start Recording"}
-                disabled={isLoading}
+                disabled={!AI_PROVIDER_CONFIGURED || isLoading}
                >
                    <Mic size={isRecording ? 20 : 20} strokeWidth={isRecording ? 2.5 : 2} />
                </button>
@@ -517,7 +526,7 @@ export const ChatInterface: React.FC = () => {
           
           <button
             onClick={handleSend}
-            disabled={isLoading || (!input.trim() && !selectedImage) || isRecording}
+            disabled={!AI_PROVIDER_CONFIGURED || isLoading || (!input.trim() && !selectedImage) || isRecording}
             className={`w-14 h-14 rounded-full flex-shrink-0 transition-all duration-200 flex items-center justify-center ${
               (!input.trim() && !selectedImage) || isLoading || isRecording
                 ? 'bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed'
