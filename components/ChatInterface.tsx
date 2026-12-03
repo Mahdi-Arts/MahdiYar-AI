@@ -307,7 +307,13 @@ export const ChatInterface: React.FC = () => {
     }
   };
 
-  const filteredMessages = messages.filter(msg => {
+  const localizedMessages = messages.map(msg =>
+    msg.id === 'welcome'
+      ? { ...msg, text: t('mahdiyar.messages.welcome') }
+      : msg
+  );
+
+  const filteredMessages = localizedMessages.filter(msg => {
     if (!searchQuery.trim()) return true;
     const query = searchQuery.toLowerCase();
     const textMatch = msg.text.toLowerCase().includes(query);
