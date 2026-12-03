@@ -24,9 +24,10 @@ export const translations: Record<string, any> = {
         mic_error: "دسترسی به میکروفون امکان‌پذیر نیست."
       },
       messages: {
-        welcome: "سلام علیکم و رحمة الله. من مَهدی‌یار هستم، دستیار هوشمند شما. هر سوالی در زمینه معارف اسلامی، احکام یا تاریخ اسلام دارید بپرسید تا با استفاده از منابع معتبر پاسخ دهم.",
+        welcome: "سلام علیکم و رحمة الله. اتصال پاسخ‌گوی هوشمند مَهدی‌یار هنوز پیکربندی نشده است و محتوایی به مدل ارسال نمی‌شود. برای آشنایی، از زبانهٔ پیش‌نمایشِ ساختگی استفاده کنید.",
         error_generic: "خطایی رخ داد",
         error_network: "متاسفانه در برقراری ارتباط خطایی رخ داد. لطفاً اتصال اینترنت خود را بررسی کنید.",
+        ai_unavailable: "سرویس هوش مصنوعی هنوز از طریق سرور امن پیکربندی نشده است؛ هیچ محتوایی ارسال نشد.",
         sources: "منابع مورد استفاده:",
         transcription_failed: "تبدیل صدا به متن ناموفق بود."
       },
@@ -70,6 +71,7 @@ export const translations: Record<string, any> = {
         muted: "میکروفون خاموش است",
         wait: "لطفاً صبر کنید",
         error: "خطا در اتصال",
+        unavailable: "سرویس هوش مصنوعی امن هنوز پیکربندی نشده است. میکروفون فعال یا صدایی ارسال نشد.",
         back: "بازگشت"
       },
       profile: {
@@ -159,9 +161,10 @@ export const translations: Record<string, any> = {
         mic_error: "Microphone access denied."
       },
       messages: {
-        welcome: "Peace be upon you. I am MahdiYar, your smart assistant. Ask any question regarding Islamic teachings, rulings, or history, and I will answer using authentic sources.",
+        welcome: "The MahdiYar AI response service is not configured yet, and no content is sent to a model. Use the synthetic Preview tab to explore the interface.",
         error_generic: "An error occurred",
         error_network: "Unfortunately, a connection error occurred. Please check your internet connection.",
+        ai_unavailable: "The AI service is not configured through a secure server yet; no content was sent.",
         sources: "Sources used:",
         transcription_failed: "Audio transcription failed."
       },
@@ -205,6 +208,7 @@ export const translations: Record<string, any> = {
         muted: "Microphone is muted",
         wait: "Please wait",
         error: "Connection Error",
+        unavailable: "Secure AI service is not configured yet. No microphone or audio was used.",
         back: "Back"
       },
       profile: {

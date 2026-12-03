@@ -1,8 +1,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Mic, MicOff, Volume2, Loader2, ScrollText, Search, MessageSquare } from 'lucide-react';
-import { ai, getLanguageName } from '../services/geminiService';
-import { LiveServerMessage, Modality } from '@google/genai';
+import { ai, AI_PROVIDER_CONFIGURED, getLanguageName } from '../services/geminiService';
+import type { LiveServerMessage, Modality } from '@google/genai';
 import { VoiceSettings, Message } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import { MessageBubble } from './MessageBubble';
@@ -14,7 +14,7 @@ interface LiveSessionProps {
 
 export const LiveSession: React.FC<LiveSessionProps> = ({ onClose, voiceSettings = { name: 'Kore', speed: 1.0 } }) => {
   const { t, language, dir } = useLanguage();
-  const [status, setStatus] = useState<'connecting' | 'connected' | 'error'>('connecting');
+  const [status, setStatus] = useState<'connecting' | 'connected' | 'error' | 'unavailable'>('connecting');
   const [isMicMuted, setIsMicMuted] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [showHistory, setShowHistory] = useState(false);
@@ -66,6 +66,10 @@ export const LiveSession: React.FC<LiveSessionProps> = ({ onClose, voiceSettings
     let mounted = true;
 
     const startSession = async () => {
+      if (!AI_PROVIDER_CONFIGURED) {
+        setStatus('unavailable');
+        return;
+      }
       try {
         // 1. Setup Audio Contexts
         const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
@@ -85,7 +89,7 @@ export const LiveSession: React.FC<LiveSessionProps> = ({ onClose, voiceSettings
         const sessionPromise = ai.live.connect({
           model: 'gemini-2.5-flash-native-audio-preview-09-2025',
           config: {
-            responseModalities: [Modality.AUDIO],
+            responseModalities: ['AUDIO' as Modality],
             speechConfig: {
               voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceSettings.name } },
             },
@@ -258,6 +262,7 @@ export const LiveSession: React.FC<LiveSessionProps> = ({ onClose, voiceSettings
                 <h2 className="text-2xl font-bold text-islamic-dark dark:text-islamic-gold">{t('mahdiyar.live.connected')}</h2>
                 <p className={`text-gray-500 dark:text-gray-400 ${isMicMuted ? '' : 'animate-pulse'}`}>
                     {status === 'connecting' ? t('mahdiyar.live.connecting') : 
+                     status === 'unavailable' ? t('mahdiyar.live.unavailable') :
                      status === 'error' ? t('mahdiyar.live.error') :
                      isMicMuted ? t('mahdiyar.live.muted') : t('mahdiyar.live.listening')}
                 </p>
