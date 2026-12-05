@@ -325,7 +325,11 @@ export const ChatInterface: React.FC = () => {
 
   const localizedMessages = messages.map(msg =>
     msg.id === 'welcome'
-      ? { ...msg, text: t('mahdiyar.messages.welcome') }
+      ? { ...msg, text: textProviderReady
+        ? (language === 'fa'
+          ? 'سلام، من مهدی‌یار هستم. برای برنامه‌ریزی پروژه یا راهنمایی عمومی سؤال بپرسید. پاسخ متنی از سرور هوش مصنوعی می‌آید؛ پاسخ دینی مستند هنوز آماده نیست.'
+          : 'Hello, I’m MahdiYar. Ask about project planning or general guidance. Text answers come from the AI server; sourced religious answers are not available yet.')
+        : t('mahdiyar.messages.welcome') }
       : msg
   );
 

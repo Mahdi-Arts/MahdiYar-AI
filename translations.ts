@@ -4,8 +4,8 @@ export const translations: Record<string, any> = {
     mahdiyar: {
       app: {
         title: "مَهدی‌یار",
-        subtitle: "دستیار هوشمند اسلامی",
-        tagline: "پاسخ‌گوی سؤالات اسلامی شما"
+        subtitle: "دستیار متنی مهدی‌آرتس",
+        tagline: "راهنمای عمومی و مشاور پروژه"
       },
       nav: {
         chat: "گفتگو",
@@ -141,8 +141,8 @@ export const translations: Record<string, any> = {
     mahdiyar: {
       app: {
         title: "MahdiYar",
-        subtitle: "Smart Religious Advisor",
-        tagline: "Your Islamic Questions Answered"
+        subtitle: "MahdiArts text assistant",
+        tagline: "General guidance and project planning"
       },
       nav: {
         chat: "Chat",
