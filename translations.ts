@@ -29,6 +29,7 @@ export const translations: Record<string, any> = {
         error_network: "متاسفانه در برقراری ارتباط خطایی رخ داد. لطفاً اتصال اینترنت خود را بررسی کنید.",
         ai_unavailable: "سرویس هوش مصنوعی هنوز از طریق سرور امن پیکربندی نشده است؛ هیچ محتوایی ارسال نشد.",
         sources: "منابع مورد استفاده:",
+        sources_unavailable: "برای این پرسش هنوز منبع دینیِ بررسی‌شده و تأییدشده‌ای در دسترس نیست؛ بنابراین پاسخی ساخته یا حدس زده نشد.",
         transcription_failed: "تبدیل صدا به متن ناموفق بود."
       },
       actions: {
@@ -62,7 +63,10 @@ export const translations: Record<string, any> = {
       modes: {
         research: "پژوهشی (دقیق + منابع)",
         deep: "تفکر عمیق (پیچیده)",
-        fast: "سریع (بدون منبع)"
+        fast: "گفت‌وگوی عمومی (بدون منبع)",
+        project: "مشاور پروژه",
+        product: "راهنمای محصولات با ارجاع",
+        religious: "پرسش دینی (تا آماده‌شدن منابع، غیرفعال)"
       },
       live: {
         connecting: "در حال اتصال...",
@@ -166,6 +170,7 @@ export const translations: Record<string, any> = {
         error_network: "Unfortunately, a connection error occurred. Please check your internet connection.",
         ai_unavailable: "The AI service is not configured through a secure server yet; no content was sent.",
         sources: "Sources used:",
+        sources_unavailable: "No reviewed and approved religious source is available for this question, so no answer was generated.",
         transcription_failed: "Audio transcription failed."
       },
       actions: {
@@ -199,7 +204,10 @@ export const translations: Record<string, any> = {
       modes: {
         research: "Research (Accurate + Sources)",
         deep: "Deep Think (Complex)",
-        fast: "Fast (No Sources)"
+        fast: "General chat (No sources)",
+        project: "Project consultant",
+        product: "Product guide with links",
+        religious: "Religious questions (unavailable until sources are reviewed)"
       },
       live: {
         connecting: "Connecting...",

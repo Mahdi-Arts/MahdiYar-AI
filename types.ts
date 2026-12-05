@@ -1,7 +1,7 @@
 
 export type AppView = 'chat' | 'proposal' | 'profile' | 'preview';
 
-export type ChatMode = 'fast' | 'research' | 'deep';
+export type ChatMode = 'fast' | 'product' | 'project' | 'religious';
 
 export interface Source {
   title: string;

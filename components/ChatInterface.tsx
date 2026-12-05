@@ -20,7 +20,7 @@ export const ChatInterface: React.FC = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [mode] = useState<ChatMode>('fast');
+  const [mode, setMode] = useState<ChatMode>('fast');
   const [textProviderReady, setTextProviderReady] = useState(false);
   const [isResetConfirming, setIsResetConfirming] = useState(false);
   const [isClearConfirming, setIsClearConfirming] = useState(false);
@@ -220,6 +220,8 @@ export const ChatInterface: React.FC = () => {
         role: 'model',
         text: error instanceof Error && error.name === 'AI_QUOTA_EXHAUSTED'
           ? (language === 'fa' ? 'سهمیهٔ امروز مهدی‌یار تمام شده است. لطفاً فردا دوباره امتحان کنید.' : 'MahdiYar has reached today’s limit. Please try again tomorrow.')
+          : error instanceof Error && error.name === 'AI_SOURCES_UNAVAILABLE'
+            ? t('mahdiyar.messages.sources_unavailable')
           : error instanceof Error && error.name === 'AI_PROVIDER_UNAVAILABLE'
             ? t('mahdiyar.messages.ai_unavailable')
             : t('mahdiyar.messages.error_network'),
@@ -350,10 +352,14 @@ export const ChatInterface: React.FC = () => {
             <div className="flex items-center gap-2">
                 <select 
                     value={mode} 
-                    disabled
+                    onChange={(event) => setMode(event.target.value as ChatMode)}
+                    disabled={isLoading}
                     className="bg-white dark:bg-gray-800 border dark:border-gray-600 text-gray-700 dark:text-gray-200 text-xs rounded-lg focus:ring-islamic-light focus:border-islamic-light block p-2 outline-none cursor-pointer transition-colors"
                 >
                     <option value="fast">{t('mahdiyar.modes.fast')}</option>
+                    <option value="project">{t('mahdiyar.modes.project')}</option>
+                    <option value="product">{t('mahdiyar.modes.product')}</option>
+                    <option value="religious" disabled>{t('mahdiyar.modes.religious')}</option>
                 </select>
                 <div className="text-gray-400 dark:text-gray-500">
                     <Brain size={16} />
@@ -453,7 +459,7 @@ export const ChatInterface: React.FC = () => {
             <div className="bg-gray-100 dark:bg-gray-700 rounded-2xl rounded-tr-none px-6 py-4 flex items-center gap-3 transition-colors">
                <Loader2 className="animate-spin text-islamic-gold" size={18} />
                <span className="text-xs text-gray-500 dark:text-gray-300 mx-2">
-                 {isRecording ? t('mahdiyar.chat.processing') : mode === 'deep' ? t('mahdiyar.chat.thinking') : t('mahdiyar.chat.writing')}
+                 {isRecording ? t('mahdiyar.chat.processing') : mode === 'project' ? t('mahdiyar.chat.thinking') : t('mahdiyar.chat.writing')}
                </span>
             </div>
           </div>
