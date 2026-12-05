@@ -10,12 +10,13 @@ View your app in AI Studio: https://ai.studio/apps/drive/1zXxY6vZAFSX7lUposctiEu
 
 ## Provider availability and key handling
 
-AI generation, image requests, transcription, text-to-speech, and live voice are
-disabled in this browser build. This repository does not provide an authenticated
-server-side AI endpoint, so the application fails closed and does not send user
-content to a model provider. Never add provider keys to Vite `define`, browser
-environment variables, or static build assets. Re-enable these features only
-after a separately reviewed server-side integration is configured.
+This repository is a browser application and does not contain a provider key or
+server. When embedded in MahdiArts.ir, its text chat uses the site's same-origin
+`/api/mahdiyar/chat` endpoint; the provider binding and quota checks stay in the
+site's Cloudflare Worker. A standalone build has no matching backend and fails
+closed. Image generation, transcription, text-to-speech, and live voice remain
+disabled. Never add provider keys to Vite `define`, browser environment
+variables, or static build assets.
 
 ## Run Locally
 
