@@ -17,6 +17,8 @@ const RTL_LANGUAGES = ['fa', 'ar'];
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguage] = useState<Language>(() => {
     if (typeof window !== 'undefined') {
+      const requested = new URLSearchParams(window.location.search).get('lang');
+      if (requested && translations[requested]) return requested as Language;
       const saved = localStorage.getItem('mahdiyar_lang');
       if (saved && translations[saved]) return saved as Language;
     }

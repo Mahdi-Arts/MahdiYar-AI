@@ -157,6 +157,14 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
 
       {/* Main Content */}
       <main className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 z-0 relative">
+        <nav className="flex flex-wrap gap-3 mb-4 text-sm" aria-label={language === 'en' ? 'MahdiArts navigation' : 'مسیرهای مهدی‌آرتس'}>
+          <a className="text-islamic-dark dark:text-islamic-gold underline underline-offset-4" href={language === 'en' ? '/en/products/' : '/products/'}>
+            {language === 'en' ? 'All products' : 'همهٔ محصولات'}
+          </a>
+          <a className="text-islamic-dark dark:text-islamic-gold underline underline-offset-4" href={language === 'en' ? '/en/products/mahdi-yar/' : '/products/mahdi-yar/'}>
+            {language === 'en' ? 'Local project brief' : 'شرح پروژهٔ محلی'}
+          </a>
+        </nav>
         {children}
       </main>
 
