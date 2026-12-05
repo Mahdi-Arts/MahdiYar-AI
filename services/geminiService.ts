@@ -50,7 +50,7 @@ export const sendMessageToGemini = async (
   language: string,
   image?: string
 ): Promise<{ text: string; sources: Source[]; generatedImage?: string }> => {
-  if (image || mode !== 'fast' || !prompt.trim() || prompt.length > 1200) return unavailable();
+  if (image || !prompt.trim() || prompt.length > 1200) return unavailable();
   const prior = history.slice(0, -1).filter((item) => item.id !== 'welcome' && !item.isError && !item.image)
     .slice(-4).map((item) => ({ role: item.role === 'model' ? 'assistant' : 'user', content: item.text.slice(0, 1200) }));
   const response = await fetch('/api/mahdiyar/chat', {
@@ -58,14 +58,19 @@ export const sendMessageToGemini = async (
     headers: { 'content-type': 'application/json', 'idempotency-key': crypto.randomUUID() },
     body: JSON.stringify({ message: prompt.trim(), history: prior, locale: language, mode }),
   });
-  let body: { answer?: unknown; error?: string };
+  let body: { answer?: unknown; error?: string; sources?: unknown };
   try { body = await response.json(); } catch { return unavailable(); }
   if (!response.ok || typeof body.answer !== 'string' || !body.answer.trim()) {
     const error = new Error(body.error || 'provider_unavailable');
-    error.name = body.error === 'quota_exhausted' ? 'AI_QUOTA_EXHAUSTED' : AI_PROVIDER_UNAVAILABLE;
+    error.name = body.error === 'quota_exhausted' ? 'AI_QUOTA_EXHAUSTED'
+      : body.error === 'sources_unavailable' ? 'AI_SOURCES_UNAVAILABLE' : AI_PROVIDER_UNAVAILABLE;
     throw error;
   }
-  return { text: body.answer.trim(), sources: [] };
+  const sources = Array.isArray(body.sources) ? body.sources.filter((source): source is Source =>
+    Boolean(source && typeof source === 'object' && typeof (source as Source).title === 'string'
+      && typeof (source as Source).uri === 'string' && /^\/(?:tools|products)\/(?:[a-z0-9-]+\/)*(?:\?lang=(?:fa|en))?$/.test((source as Source).uri))
+  ) : [];
+  return { text: body.answer.trim(), sources };
 };
 
 export const transcribeAudio = async (
