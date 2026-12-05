@@ -25,7 +25,7 @@ export const ChatInterface: React.FC = () => {
   
   const [messages, setMessages] = useState<Message[]>([]);
 
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mimeTypeRef = useRef<string>('audio/webm');
@@ -125,7 +125,8 @@ export const ChatInterface: React.FC = () => {
   // Auto scroll to bottom
   useEffect(() => {
     if (!searchQuery) {
-       bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+       const container = messagesContainerRef.current;
+       if (container) container.scrollTop = container.scrollHeight;
     }
   }, [messages, searchQuery]);
 
@@ -419,7 +420,7 @@ export const ChatInterface: React.FC = () => {
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-thin scrollbar-thumb-islamic-light/20 dark:scrollbar-thumb-gray-600">
+      <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-thin scrollbar-thumb-islamic-light/20 dark:scrollbar-thumb-gray-600">
         {filteredMessages.length === 0 && searchQuery ? (
              <div className="flex flex-col items-center justify-center h-full text-gray-400 gap-2 opacity-50">
                  <Search size={32} />
@@ -441,7 +442,6 @@ export const ChatInterface: React.FC = () => {
             </div>
           </div>
         )}
-        <div ref={bottomRef} />
       </div>
 
       {/* Input Area */}
