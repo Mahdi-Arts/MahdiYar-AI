@@ -27,6 +27,7 @@ export const ChatInterface: React.FC = () => {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const lastSentModeRef = useRef<ChatMode | null>(null);
+  const sendingRef = useRef(false);
 
   const refreshQuota = useCallback(async () => {
     const status = await getTextQuotaStatus();
@@ -190,7 +191,8 @@ export const ChatInterface: React.FC = () => {
   };
 
   const handleSend = async () => {
-    if (!textProviderReady || !input.trim() || isLoading || quotaStatus?.remaining === 0) return;
+    if (!textProviderReady || !input.trim() || isLoading || sendingRef.current || quotaStatus?.remaining === 0) return;
+    sendingRef.current = true;
 
     const userMsg: Message = {
       id: Date.now().toString(),
@@ -256,6 +258,7 @@ export const ChatInterface: React.FC = () => {
       setMessages(finalHistory);
       saveMessagesToSession(finalHistory);
     } finally {
+      sendingRef.current = false;
       setIsLoading(false);
       void refreshQuota();
     }
