@@ -19,12 +19,14 @@ export const ChatInterface: React.FC = () => {
   const [textProvider, setTextProvider] = useState<'workers_ai' | 'agentrouter' | null>(null);
   const [quotaStatus, setQuotaStatus] = useState<{ remaining: number; resetAt: string } | null>(null);
   const [isClearConfirming, setIsClearConfirming] = useState(false);
+  const [contextNotice, setContextNotice] = useState(false);
   
   const [messages, setMessages] = useState<Message[]>([]);
 
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const lastSentModeRef = useRef<ChatMode | null>(null);
 
   const refreshQuota = useCallback(async () => {
     const status = await getTextQuotaStatus();
@@ -106,6 +108,8 @@ export const ChatInterface: React.FC = () => {
   });
 
   const startNewSession = () => {
+      lastSentModeRef.current = null;
+      setContextNotice(false);
       const newId = Date.now().toString();
       setActiveSessionId(newId);
       setMessages([getWelcomeMessage()]);
@@ -174,6 +178,8 @@ export const ChatInterface: React.FC = () => {
       const initialMsg = getWelcomeMessage();
       // Clear ONLY current session
       saveMessagesToSession([initialMsg]);
+      lastSentModeRef.current = null;
+      setContextNotice(false);
       setSearchQuery('');
       setIsSearchVisible(false);
       setIsClearConfirming(false);
@@ -203,7 +209,8 @@ export const ChatInterface: React.FC = () => {
     setIsSearchVisible(false);
 
     try {
-      const response = await sendMessageToGemini(userMsg.text, newHistory, mode, language);
+      const requestHistory = lastSentModeRef.current === mode ? newHistory : [userMsg];
+      const response = await sendMessageToGemini(userMsg.text, requestHistory, mode, language);
       
       const modelMsg: Message = {
         id: (Date.now() + 1).toString(),
@@ -216,6 +223,8 @@ export const ChatInterface: React.FC = () => {
       const finalHistory = [...newHistory, modelMsg];
       setMessages(finalHistory);
       saveMessagesToSession(finalHistory);
+      lastSentModeRef.current = mode;
+      setContextNotice(false);
     } catch (error) {
       setInput(userMsg.text);
       const requestError = error instanceof Error ? error as Error & { diagnosticId?: string } : null;
@@ -292,7 +301,11 @@ export const ChatInterface: React.FC = () => {
             <div className="flex items-center gap-2">
                 <select 
                     value={mode} 
-                    onChange={(event) => setMode(event.target.value as ChatMode)}
+                    onChange={(event) => {
+                      const nextMode = event.target.value as ChatMode;
+                      if (nextMode !== mode && lastSentModeRef.current !== null) setContextNotice(true);
+                      setMode(nextMode);
+                    }}
                     disabled={isLoading}
                     className="bg-white dark:bg-gray-800 border dark:border-gray-600 text-gray-700 dark:text-gray-200 text-xs rounded-lg focus:ring-islamic-light focus:border-islamic-light block p-2 outline-none cursor-pointer transition-colors"
                 >
@@ -361,6 +374,13 @@ export const ChatInterface: React.FC = () => {
                       )}
                   </div>
               </div>
+          )}
+          {contextNotice && (
+            <p role="status" data-chat-context-reset className="text-xs text-gray-600 dark:text-gray-300">
+              {language === 'fa'
+                ? 'حالت عوض شد؛ پیام‌های قبلی فقط در تاریخچه می‌مانند و برای پاسخ بعدی ارسال نمی‌شوند.'
+                : 'Mode changed. Earlier messages stay in your history and will not be sent with the next request.'}
+            </p>
           )}
       </div>
 
