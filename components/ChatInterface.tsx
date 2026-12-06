@@ -1,8 +1,8 @@
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Send, Search, Brain, Globe, Loader2, Trash2, X, RotateCcw } from 'lucide-react';
 import { Message, ChatMode, ChatSession } from '../types';
-import { getTextProviderStatus, sendMessageToGemini } from '../services/geminiService';
+import { getTextProviderStatus, getTextQuotaStatus, sendMessageToGemini } from '../services/geminiService';
 import { MessageBubble } from './MessageBubble';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useUser } from '../contexts/UserContext';
@@ -17,13 +17,22 @@ export const ChatInterface: React.FC = () => {
   const [mode, setMode] = useState<ChatMode>('fast');
   const [textProviderReady, setTextProviderReady] = useState(false);
   const [textProvider, setTextProvider] = useState<'workers_ai' | 'agentrouter' | null>(null);
+  const [quotaStatus, setQuotaStatus] = useState<{ remaining: number; resetAt: string } | null>(null);
   const [isClearConfirming, setIsClearConfirming] = useState(false);
+  const [contextNotice, setContextNotice] = useState(false);
   
   const [messages, setMessages] = useState<Message[]>([]);
 
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const lastSentModeRef = useRef<ChatMode | null>(null);
+  const sendingRef = useRef(false);
+
+  const refreshQuota = useCallback(async () => {
+    const status = await getTextQuotaStatus();
+    setQuotaStatus(status ? { remaining: status.remaining, resetAt: status.resetAt } : null);
+  }, []);
 
   const starterPrompts = language === 'fa'
     ? ['برای شروع یک سایت معرفی خدمات چه اطلاعاتی لازم است؟', 'سه ایده برای بهترشدن صفحهٔ محصولات پیشنهاد بده.', 'از توضیحات من یک خلاصهٔ کوتاه پروژه بساز.']
@@ -43,6 +52,17 @@ export const ChatInterface: React.FC = () => {
     window.addEventListener('offline', refresh);
     return () => { active = false; window.removeEventListener('online', refresh); window.removeEventListener('offline', refresh); };
   }, []);
+
+  useEffect(() => {
+    if (!textProviderReady) {
+      setQuotaStatus(null);
+      return;
+    }
+    const refresh = () => { void refreshQuota(); };
+    refresh();
+    window.addEventListener('online', refresh);
+    return () => window.removeEventListener('online', refresh);
+  }, [textProviderReady, refreshQuota]);
 
   // 1. Initialize Session (Migration & Load)
   useEffect(() => {
@@ -89,6 +109,8 @@ export const ChatInterface: React.FC = () => {
   });
 
   const startNewSession = () => {
+      lastSentModeRef.current = null;
+      setContextNotice(false);
       const newId = Date.now().toString();
       setActiveSessionId(newId);
       setMessages([getWelcomeMessage()]);
@@ -157,6 +179,8 @@ export const ChatInterface: React.FC = () => {
       const initialMsg = getWelcomeMessage();
       // Clear ONLY current session
       saveMessagesToSession([initialMsg]);
+      lastSentModeRef.current = null;
+      setContextNotice(false);
       setSearchQuery('');
       setIsSearchVisible(false);
       setIsClearConfirming(false);
@@ -167,7 +191,8 @@ export const ChatInterface: React.FC = () => {
   };
 
   const handleSend = async () => {
-    if (!textProviderReady || !input.trim() || isLoading) return;
+    if (!textProviderReady || !input.trim() || isLoading || sendingRef.current || quotaStatus?.remaining === 0) return;
+    sendingRef.current = true;
 
     const userMsg: Message = {
       id: Date.now().toString(),
@@ -186,7 +211,8 @@ export const ChatInterface: React.FC = () => {
     setIsSearchVisible(false);
 
     try {
-      const response = await sendMessageToGemini(userMsg.text, newHistory, mode, language);
+      const requestHistory = lastSentModeRef.current === mode ? newHistory : [userMsg];
+      const response = await sendMessageToGemini(userMsg.text, requestHistory, mode, language);
       
       const modelMsg: Message = {
         id: (Date.now() + 1).toString(),
@@ -199,6 +225,8 @@ export const ChatInterface: React.FC = () => {
       const finalHistory = [...newHistory, modelMsg];
       setMessages(finalHistory);
       saveMessagesToSession(finalHistory);
+      lastSentModeRef.current = mode;
+      setContextNotice(false);
     } catch (error) {
       setInput(userMsg.text);
       const requestError = error instanceof Error ? error as Error & { diagnosticId?: string } : null;
@@ -230,7 +258,9 @@ export const ChatInterface: React.FC = () => {
       setMessages(finalHistory);
       saveMessagesToSession(finalHistory);
     } finally {
+      sendingRef.current = false;
       setIsLoading(false);
+      void refreshQuota();
     }
   };
 
@@ -259,6 +289,12 @@ export const ChatInterface: React.FC = () => {
     return textMatch || sourceMatch;
   });
 
+  const quotaResetTime = quotaStatus?.remaining === 0
+    ? new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-US', {
+      timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit',
+    }).format(new Date(quotaStatus.resetAt))
+    : null;
+
   return (
     <>
     <div className="flex flex-col h-[calc(100vh-140px)] bg-white dark:bg-gray-800 rounded-2xl shadow-sm border dark:border-gray-700 overflow-hidden relative transition-colors duration-300">
@@ -268,7 +304,11 @@ export const ChatInterface: React.FC = () => {
             <div className="flex items-center gap-2">
                 <select 
                     value={mode} 
-                    onChange={(event) => setMode(event.target.value as ChatMode)}
+                    onChange={(event) => {
+                      const nextMode = event.target.value as ChatMode;
+                      if (nextMode !== mode && lastSentModeRef.current !== null) setContextNotice(true);
+                      setMode(nextMode);
+                    }}
                     disabled={isLoading}
                     className="bg-white dark:bg-gray-800 border dark:border-gray-600 text-gray-700 dark:text-gray-200 text-xs rounded-lg focus:ring-islamic-light focus:border-islamic-light block p-2 outline-none cursor-pointer transition-colors"
                 >
@@ -338,6 +378,13 @@ export const ChatInterface: React.FC = () => {
                   </div>
               </div>
           )}
+          {contextNotice && (
+            <p role="status" data-chat-context-reset className="text-xs text-gray-600 dark:text-gray-300">
+              {language === 'fa'
+                ? 'حالت عوض شد؛ پیام‌های قبلی فقط در تاریخچه می‌مانند و برای پاسخ بعدی ارسال نمی‌شوند.'
+                : 'Mode changed. Earlier messages stay in your history and will not be sent with the next request.'}
+            </p>
+          )}
       </div>
 
       {/* Messages Area */}
@@ -390,6 +437,13 @@ export const ChatInterface: React.FC = () => {
         ) : <p role="status" className="mx-auto mb-3 max-w-3xl text-xs text-gray-600 dark:text-gray-300">{language === 'fa'
           ? `پاسخ متنی با ${textProvider === 'agentrouter' ? 'AgentRouter' : 'Cloudflare Workers AI'} پردازش می‌شود؛ اطلاعات محرمانه نفرستید.`
           : `Text is processed by ${textProvider === 'agentrouter' ? 'AgentRouter' : 'Cloudflare Workers AI'}. Do not send sensitive information.`}</p>}
+        {quotaStatus && (
+          <p role="status" data-chat-quota className="mx-auto mb-3 max-w-3xl text-xs text-gray-600 dark:text-gray-300">
+            {language === 'fa'
+              ? `سهمیهٔ امروز: ${new Intl.NumberFormat('fa-IR').format(quotaStatus.remaining)} درخواست${quotaResetTime ? `؛ بازنشانی ساعت ${quotaResetTime} به وقت تهران` : ''}.`
+              : `Today: ${new Intl.NumberFormat('en-US').format(quotaStatus.remaining)} requests remaining${quotaResetTime ? `; resets at ${quotaResetTime} Tehran time` : ''}.`}
+          </p>
+        )}
         <div className="relative flex items-end gap-3 max-w-3xl mx-auto">
           <textarea
             ref={inputRef}
@@ -407,9 +461,9 @@ export const ChatInterface: React.FC = () => {
           <button
             onClick={handleSend}
             aria-label={t('mahdiyar.actions.send')}
-            disabled={!textProviderReady || isLoading || !input.trim()}
+            disabled={!textProviderReady || isLoading || quotaStatus?.remaining === 0 || !input.trim()}
             className={`w-14 h-14 rounded-full flex-shrink-0 transition-all duration-200 flex items-center justify-center ${
-              !input.trim() || isLoading
+              !input.trim() || isLoading || quotaStatus?.remaining === 0
                 ? 'bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed'
                 : 'bg-islamic-dark text-white hover:bg-islamic-light shadow-md hover:shadow-lg transform active:scale-95'
             }`}
