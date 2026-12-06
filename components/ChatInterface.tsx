@@ -1,42 +1,43 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Search, Mic, Headphones, Brain, Globe, Loader2, Trash2, Settings, X, RotateCcw, Paperclip, Image as ImageIcon } from 'lucide-react';
+import { Send, Search, Brain, Globe, Loader2, Trash2, X, RotateCcw } from 'lucide-react';
 import { Message, ChatMode, ChatSession } from '../types';
-import { getTextProviderStatus, sendMessageToGemini, transcribeAudio } from '../services/geminiService';
+import { getTextProviderStatus, sendMessageToGemini } from '../services/geminiService';
 import { MessageBubble } from './MessageBubble';
-import { LiveSession } from './LiveSession';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useUser } from '../contexts/UserContext';
 
-const AUDIO_PROVIDER_CONFIGURED = false;
-
 export const ChatInterface: React.FC = () => {
   const { t, language, dir } = useLanguage();
-  const { voiceSettings, setVoiceSettings, activeSessionId, setActiveSessionId } = useUser();
+  const { activeSessionId, setActiveSessionId } = useUser();
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
-  const [isLiveSessionOpen, setIsLiveSessionOpen] = useState(false);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mode, setMode] = useState<ChatMode>('fast');
   const [textProviderReady, setTextProviderReady] = useState(false);
-  const [isResetConfirming, setIsResetConfirming] = useState(false);
+  const [textProvider, setTextProvider] = useState<'workers_ai' | 'agentrouter' | null>(null);
   const [isClearConfirming, setIsClearConfirming] = useState(false);
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   
   const [messages, setMessages] = useState<Message[]>([]);
 
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const mimeTypeRef = useRef<string>('audio/webm');
-  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const starterPrompts = language === 'fa'
+    ? ['برای شروع یک سایت معرفی خدمات چه اطلاعاتی لازم است؟', 'سه ایده برای بهترشدن صفحهٔ محصولات پیشنهاد بده.', 'از توضیحات من یک خلاصهٔ کوتاه پروژه بساز.']
+    : ['What information is needed to start a service website?', 'Suggest three ways to improve a product page.', 'Turn my notes into a short project brief.'];
 
   useEffect(() => {
     let active = true;
-    const refresh = () => { void getTextProviderStatus().then((ready) => { if (active) setTextProviderReady(ready); }); };
+    const refresh = () => {
+      void getTextProviderStatus().then((status) => {
+        if (!active) return;
+        setTextProviderReady(status.ready);
+        setTextProvider(status.provider);
+      });
+    };
     refresh();
     window.addEventListener('online', refresh);
     window.addEventListener('offline', refresh);
@@ -165,20 +166,6 @@ export const ChatInterface: React.FC = () => {
     }
   };
 
-  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64String = reader.result as string;
-        // remove data url prefix
-        const base64Content = base64String.split(',')[1];
-        setSelectedImage(base64Content);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
   const handleSend = async () => {
     if (!textProviderReady || !input.trim() || isLoading) return;
 
@@ -186,7 +173,6 @@ export const ChatInterface: React.FC = () => {
       id: Date.now().toString(),
       role: 'user',
       text: input.trim(),
-      image: selectedImage || undefined,
       timestamp: Date.now(),
     };
 
@@ -195,14 +181,12 @@ export const ChatInterface: React.FC = () => {
     setMessages(newHistory);
     saveMessagesToSession(newHistory); 
     setInput('');
-    const imageToSend = selectedImage; // Store current image to send
-    setSelectedImage(null); // Clear selected image
     setIsLoading(true);
     setSearchQuery('');
     setIsSearchVisible(false);
 
     try {
-      const response = await sendMessageToGemini(userMsg.text, newHistory, mode, language, imageToSend || undefined);
+      const response = await sendMessageToGemini(userMsg.text, newHistory, mode, language);
       
       const modelMsg: Message = {
         id: (Date.now() + 1).toString(),
@@ -254,88 +238,6 @@ export const ChatInterface: React.FC = () => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
-    }
-  };
-
-  const startRecording = async () => {
-    if (!AUDIO_PROVIDER_CONFIGURED) {
-        const unavailableMessage: Message = {
-            id: Date.now().toString(),
-            role: 'model',
-            text: t('mahdiyar.messages.ai_unavailable'),
-            isError: true,
-            timestamp: Date.now(),
-        };
-        const updatedMessages = [...messages, unavailableMessage];
-        setMessages(updatedMessages);
-        saveMessagesToSession(updatedMessages);
-        return;
-    }
-
-    try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        
-        let mimeType = 'audio/webm';
-        if (MediaRecorder.isTypeSupported('audio/webm')) {
-            mimeType = 'audio/webm';
-        } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
-            mimeType = 'audio/mp4';
-        } else if (MediaRecorder.isTypeSupported('audio/ogg')) {
-            mimeType = 'audio/ogg';
-        }
-        mimeTypeRef.current = mimeType;
-
-        const mediaRecorder = new MediaRecorder(stream, { mimeType });
-        const chunks: BlobPart[] = [];
-
-        mediaRecorder.ondataavailable = (e) => {
-            if (e.data.size > 0) chunks.push(e.data);
-        };
-
-        mediaRecorder.onstop = async () => {
-            const blob = new Blob(chunks, { type: mimeTypeRef.current });
-            const reader = new FileReader();
-            reader.readAsDataURL(blob);
-            reader.onloadend = async () => {
-                const base64data = reader.result as string;
-                const base64Content = base64data.split(',')[1];
-                
-                setIsLoading(true);
-                try {
-                   const transcription = await transcribeAudio(base64Content, mimeTypeRef.current, language);
-                   setInput((prev) => prev + (prev ? ' ' : '') + transcription);
-                } catch (err) {
-                    console.error("Transcription failed", err);
-                } finally {
-                    setIsLoading(false);
-                    stream.getTracks().forEach(t => t.stop());
-                }
-            };
-        };
-
-        mediaRecorderRef.current = mediaRecorder;
-        mediaRecorder.start();
-        setIsRecording(true);
-    } catch (err) {
-        console.error("Could not access microphone", err);
-        alert(t('mahdiyar.chat.mic_error'));
-    }
-  };
-
-  const stopRecording = () => {
-      if (mediaRecorderRef.current && isRecording) {
-          mediaRecorderRef.current.stop();
-          setIsRecording(false);
-      }
-  };
-  
-  const handleResetSettings = () => {
-    if (isResetConfirming) {
-        setVoiceSettings({ name: 'Kore', speed: 1.0 });
-        setIsResetConfirming(false);
-    } else {
-        setIsResetConfirming(true);
-        setTimeout(() => setIsResetConfirming(false), 3000);
     }
   };
 
@@ -392,14 +294,6 @@ export const ChatInterface: React.FC = () => {
                     <Search size={18} />
                 </button>
 
-                <button
-                    onClick={() => setIsSettingsOpen(true)}
-                    className="p-2 text-gray-400 hover:text-islamic-dark dark:hover:text-islamic-gold hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors"
-                    title={t('mahdiyar.settings.title')}
-                >
-                    <Settings size={18} />
-                </button>
-
                 <button 
                     onClick={handleClearHistory}
                     className={`p-2 rounded-full transition-all duration-200 flex items-center gap-1 ${
@@ -417,15 +311,6 @@ export const ChatInterface: React.FC = () => {
                     ) : (
                         <Trash2 size={18} />
                     )}
-                </button>
-                
-                <button 
-                    onClick={() => setIsLiveSessionOpen(true)}
-                    disabled
-                    className="flex items-center gap-2 bg-gradient-to-r from-islamic-gold to-islamic-light text-white px-3 py-1.5 rounded-full text-xs font-bold shadow hover:shadow-md transition-transform active:scale-95"
-                >
-                    <Headphones size={14} />
-                    <span>{t('mahdiyar.actions.live_chat')}</span>
                 </button>
             </div>
           </div>
@@ -464,8 +349,23 @@ export const ChatInterface: React.FC = () => {
              </div>
         ) : (
             filteredMessages.map((msg) => (
-            <MessageBubble key={msg.id} message={msg} voiceSettings={voiceSettings} highlightTerm={searchQuery} />
+            <MessageBubble key={msg.id} message={msg} highlightTerm={searchQuery} />
             ))
+        )}
+
+        {textProviderReady && !searchQuery && !messages.some((message) => message.role === 'user' && !message.isError) && (
+          <div className="mx-auto grid w-full max-w-3xl gap-2 sm:grid-cols-3" aria-label={language === 'fa' ? 'پیشنهادهای شروع' : 'Conversation starters'}>
+            {starterPrompts.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                onClick={() => { setInput(prompt); requestAnimationFrame(() => inputRef.current?.focus()); }}
+                className="min-h-11 rounded-xl border border-gray-200 bg-white px-3 py-2 text-start text-sm text-gray-700 shadow-sm transition hover:border-islamic-light hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-islamic-light dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700"
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
         )}
         
         {isLoading && (
@@ -473,7 +373,7 @@ export const ChatInterface: React.FC = () => {
             <div className="bg-gray-100 dark:bg-gray-700 rounded-2xl rounded-tr-none px-6 py-4 flex items-center gap-3 transition-colors">
                <Loader2 className="animate-spin text-islamic-gold" size={18} />
                <span className="text-xs text-gray-500 dark:text-gray-300 mx-2">
-                 {isRecording ? t('mahdiyar.chat.processing') : mode === 'project' ? t('mahdiyar.chat.thinking') : t('mahdiyar.chat.writing')}
+                 {mode === 'project' ? t('mahdiyar.chat.thinking') : t('mahdiyar.chat.writing')}
                </span>
             </div>
           </div>
@@ -486,93 +386,29 @@ export const ChatInterface: React.FC = () => {
           <p role="status" className="mx-auto mb-3 max-w-3xl rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
             {t('mahdiyar.messages.ai_unavailable')}
           </p>
-        ) : <p role="status" className="mx-auto mb-3 max-w-3xl text-xs text-gray-600 dark:text-gray-300">{language === 'fa' ? 'پاسخ متنی با Cloudflare Workers AI پردازش می‌شود؛ اطلاعات محرمانه نفرستید.' : 'Text is processed by Cloudflare Workers AI. Do not send sensitive information.'}</p>}
-        {selectedImage && (
-            <div className="mb-2 flex items-center gap-2 p-2 bg-white dark:bg-gray-800 rounded-lg border dark:border-gray-600 w-fit animate-in slide-in-from-bottom-2">
-                <div className="w-10 h-10 rounded overflow-hidden border border-gray-200 dark:border-gray-600">
-                    <img src={`data:image/jpeg;base64,${selectedImage}`} alt="Selected" className="w-full h-full object-cover" />
-                </div>
-                <div className="flex-1 min-w-0 px-2">
-                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">Image Attached</p>
-                </div>
-                <button 
-                    onClick={() => setSelectedImage(null)}
-                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400"
-                >
-                    <X size={14} />
-                </button>
-            </div>
-        )}
-
+        ) : <p role="status" className="mx-auto mb-3 max-w-3xl text-xs text-gray-600 dark:text-gray-300">{language === 'fa'
+          ? `پاسخ متنی با ${textProvider === 'agentrouter' ? 'AgentRouter' : 'Cloudflare Workers AI'} پردازش می‌شود؛ اطلاعات محرمانه نفرستید.`
+          : `Text is processed by ${textProvider === 'agentrouter' ? 'AgentRouter' : 'Cloudflare Workers AI'}. Do not send sensitive information.`}</p>}
         <div className="relative flex items-end gap-3 max-w-3xl mx-auto">
-          {/* File Input */}
-          <input 
-              type="file" 
-              accept="image/*" 
-              className="hidden" 
-              ref={fileInputRef} 
-              onChange={handleImageSelect}
-              disabled
+          <textarea
+            ref={inputRef}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={t('mahdiyar.chat.placeholder')}
+            className="h-14 max-h-32 w-full resize-none rounded-2xl border border-gray-300 bg-white py-4 text-sm shadow-sm transition-colors focus:border-islamic-light focus:outline-none focus:ring-1 focus:ring-islamic-light dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
+            dir={dir}
+            disabled={!textProviderReady || isLoading}
+            maxLength={1200}
+            rows={1}
           />
-          <button
-              onClick={() => fileInputRef.current?.click()}
-              disabled
-              className="p-3 text-gray-400 hover:text-islamic-dark dark:hover:text-islamic-gold hover:bg-white dark:hover:bg-gray-800 rounded-full transition-colors self-center border border-transparent hover:border-gray-200 dark:hover:border-gray-700"
-              title="Attach Image"
-          >
-              <Paperclip size={20} />
-          </button>
-
-          <div className="flex-1 relative flex items-center">
-            {isRecording ? (
-                <div className="w-full h-14 bg-white dark:bg-gray-800 rounded-2xl border border-red-200 dark:border-red-900/50 flex items-center px-4 shadow-inner transition-colors overflow-hidden">
-                    <span className="text-red-500 font-bold text-sm animate-pulse whitespace-nowrap ml-2">
-                        {t('mahdiyar.chat.listening')}
-                    </span>
-                    <div className="flex items-center gap-0.5 h-8 mx-4">
-                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_0.8s_ease-in-out_infinite]" style={{ height: '40%' }}></div>
-                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_1.2s_ease-in-out_infinite]" style={{ height: '80%' }}></div>
-                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_1.0s_ease-in-out_infinite]" style={{ height: '60%' }}></div>
-                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_0.6s_ease-in-out_infinite]" style={{ height: '100%' }}></div>
-                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_1.5s_ease-in-out_infinite]" style={{ height: '50%' }}></div>
-                        <div className="w-1 bg-red-500 rounded-full animate-[pulse_0.9s_ease-in-out_infinite]" style={{ height: '70%' }}></div>
-                    </div>
-                </div>
-            ) : (
-                <textarea
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder={selectedImage ? "Describe how to edit this image..." : t('mahdiyar.chat.placeholder')}
-                  className={`w-full py-4 rounded-2xl border-gray-300 dark:border-gray-600 border focus:border-islamic-light focus:ring-1 focus:ring-islamic-light resize-none h-14 max-h-32 focus:outline-none shadow-sm text-sm bg-white dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 transition-colors ${dir === 'rtl' ? 'pl-16 pr-4' : 'pr-16 pl-4'}`}
-                  disabled={!textProviderReady || isLoading}
-                  maxLength={1200}
-                  rows={1}
-                />
-            )}
-            
-            <div className={`absolute top-1/2 -translate-y-1/2 z-10 ${dir === 'rtl' ? 'left-3' : 'right-3'}`}>
-               <button 
-                onClick={isRecording ? stopRecording : startRecording}
-                className={`transition-all duration-300 flex items-center justify-center ${
-                    isRecording 
-                    ? 'w-10 h-10 bg-red-500 text-white rounded-full shadow-lg shadow-red-500/40 scale-110 hover:scale-115 animate-pulse' 
-                    : 'p-2 text-gray-400 hover:text-islamic-dark dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full'
-                }`}
-                title={isRecording ? "Stop Recording" : "Start Recording"}
-                disabled
-               >
-                   <Mic size={isRecording ? 20 : 20} strokeWidth={isRecording ? 2.5 : 2} />
-               </button>
-            </div>
-          </div>
           
           <button
             onClick={handleSend}
             aria-label={t('mahdiyar.actions.send')}
-            disabled={!textProviderReady || isLoading || !input.trim() || isRecording}
+            disabled={!textProviderReady || isLoading || !input.trim()}
             className={`w-14 h-14 rounded-full flex-shrink-0 transition-all duration-200 flex items-center justify-center ${
-              (!input.trim() && !selectedImage) || isLoading || isRecording
+              !input.trim() || isLoading
                 ? 'bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed'
                 : 'bg-islamic-dark text-white hover:bg-islamic-light shadow-md hover:shadow-lg transform active:scale-95'
             }`}
@@ -590,35 +426,6 @@ export const ChatInterface: React.FC = () => {
       </div>
     </div>
     
-    {/* Settings Modal (kept same) */}
-    {isSettingsOpen && (
-      <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200" style={{ zIndex: 100 }}>
-        {/* ... Settings Content (omitted for brevity as no changes needed inside) ... */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-4 border-b dark:border-gray-700 flex items-center justify-between bg-gray-50 dark:bg-gray-900">
-                <h3 className="font-bold text-gray-700 dark:text-gray-200 flex items-center gap-2">
-                    <Settings size={18} className="text-islamic-gold" />
-                    {t('mahdiyar.settings.title')}
-                </h3>
-                <button onClick={() => setIsSettingsOpen(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 p-1 rounded-full transition-colors">
-                    <X size={20} />
-                </button>
-            </div>
-            {/* Simple voice settings UI */}
-             <div className="p-6 space-y-6">
-                <div className="space-y-2">
-                   <p className="text-sm text-gray-600 dark:text-gray-400">Settings managed globally.</p>
-                   <button onClick={handleResetSettings} className="text-red-500 text-sm">Reset Settings</button>
-                </div>
-             </div>
-        </div>
-      </div>
-    )}
-
-    {/* Live Session Modal */}
-    {isLiveSessionOpen && (
-        <LiveSession onClose={() => setIsLiveSessionOpen(false)} voiceSettings={voiceSettings} />
-    )}
     </>
   );
 };

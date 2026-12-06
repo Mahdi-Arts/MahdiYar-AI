@@ -11,14 +11,17 @@ export const AI_PROVIDER_CONFIGURED = false;
 export const AI_PROVIDER_UNAVAILABLE_MESSAGE =
   "MahdiYar AI is not configured on a secure server. No content was sent.";
 
-export async function getTextProviderStatus(): Promise<boolean> {
-  if (!navigator.onLine) return false;
+export type TextProviderStatus = { ready: boolean; provider: 'workers_ai' | 'agentrouter' | null };
+
+export async function getTextProviderStatus(): Promise<TextProviderStatus> {
+  if (!navigator.onLine) return { ready: false, provider: null };
   try {
     const response = await fetch('/api/mahdiyar/status', { method: 'GET', cache: 'no-store' });
-    if (!response.ok) return false;
+    if (!response.ok) return { ready: false, provider: null };
     const body = await response.json();
-    return body?.configured === true;
-  } catch { return false; }
+    const provider = body?.provider === 'workers_ai' || body?.provider === 'agentrouter' ? body.provider : null;
+    return { ready: body?.configured === true && provider !== null, provider };
+  } catch { return { ready: false, provider: null }; }
 }
 
 export const ai = {

@@ -1,71 +1,20 @@
 
-import React, { useState } from 'react';
-import { Message, VoiceSettings } from '../types';
-import { ExternalLink, Book, Volume2, Loader2, Share2, Download } from 'lucide-react';
-import { generateSpeech } from '../services/geminiService';
+import React from 'react';
+import { Message } from '../types';
+import { ExternalLink, Book, Share2, Download } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useUser } from '../contexts/UserContext';
 import { IslamicAvatar } from './AvatarSystem';
 
 interface MessageBubbleProps {
   message: Message;
-  voiceSettings?: VoiceSettings;
   highlightTerm?: string;
 }
 
-export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSettings = { name: 'Kore', speed: 1.0 }, highlightTerm = '' }) => {
+export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, highlightTerm = '' }) => {
   const { t } = useLanguage();
   const { profile } = useUser();
   const isUser = message.role === 'user';
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isLoadingAudio, setIsLoadingAudio] = useState(false);
-
-  const handlePlayAudio = async () => {
-    if (isPlaying || isLoadingAudio) return;
-
-    setIsLoadingAudio(true);
-    try {
-        const textToRead = message.text || "Image generated.";
-        const rawPcmBuffer = await generateSpeech(textToRead, voiceSettings);
-        
-        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-        const audioContext = new AudioContextClass({ sampleRate: 24000 });
-        
-        const pcm16 = new Int16Array(rawPcmBuffer);
-        const float32 = new Float32Array(pcm16.length);
-        
-        for (let i = 0; i < pcm16.length; i++) {
-            float32[i] = pcm16[i] / 32768.0;
-        }
-        
-        const buffer = audioContext.createBuffer(1, float32.length, 24000);
-        buffer.getChannelData(0).set(float32);
-
-        const source = audioContext.createBufferSource();
-        source.buffer = buffer;
-        
-        if (voiceSettings?.speed) {
-          source.playbackRate.value = voiceSettings.speed;
-        }
-
-        source.connect(audioContext.destination);
-        
-        setIsPlaying(true);
-        source.start(0);
-        
-        source.onended = () => {
-          setIsPlaying(false);
-          audioContext.close();
-        };
-    } catch (error) {
-        console.error("TTS Error", error);
-        setIsPlaying(false);
-        alert(t('mahdiyar.messages.error_generic'));
-    } finally {
-        setIsLoadingAudio(false);
-    }
-  };
-
   const handleShare = async () => {
     if (navigator.share) {
       try {
@@ -190,15 +139,6 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSett
           {/* Actions */}
           {!isUser && !message.isError && (
              <div className="flex items-center gap-2 mt-1 px-1">
-                <button 
-                  onClick={handlePlayAudio}
-                  disabled={isLoadingAudio}
-                  className={`p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-400 hover:text-islamic-dark dark:hover:text-white ${isPlaying ? 'text-islamic-gold animate-pulse' : ''}`}
-                  title={t('mahdiyar.actions.read_aloud')}
-                >
-                  {isLoadingAudio ? <Loader2 size={14} className="animate-spin" /> : <Volume2 size={14} />}
-                </button>
-                
                 <button 
                   onClick={handleShare}
                   className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-400 hover:text-islamic-dark dark:hover:text-white"
