@@ -359,6 +359,7 @@ export const ChatInterface: React.FC = () => {
               <button
                 key={prompt}
                 type="button"
+                data-chat-starter
                 onClick={() => { setInput(prompt); requestAnimationFrame(() => inputRef.current?.focus()); }}
                 className="min-h-11 rounded-xl border border-gray-200 bg-white px-3 py-2 text-start text-sm text-gray-700 shadow-sm transition hover:border-islamic-light hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-islamic-light dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700"
               >
