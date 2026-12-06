@@ -11,14 +11,17 @@ export const AI_PROVIDER_CONFIGURED = false;
 export const AI_PROVIDER_UNAVAILABLE_MESSAGE =
   "MahdiYar AI is not configured on a secure server. No content was sent.";
 
-export async function getTextProviderStatus(): Promise<boolean> {
-  if (!navigator.onLine) return false;
+export type TextProviderStatus = { ready: boolean; provider: 'workers_ai' | 'agentrouter' | null };
+
+export async function getTextProviderStatus(): Promise<TextProviderStatus> {
+  if (!navigator.onLine) return { ready: false, provider: null };
   try {
     const response = await fetch('/api/mahdiyar/status', { method: 'GET', cache: 'no-store' });
-    if (!response.ok) return false;
+    if (!response.ok) return { ready: false, provider: null };
     const body = await response.json();
-    return body?.configured === true;
-  } catch { return false; }
+    const provider = body?.provider === 'workers_ai' || body?.provider === 'agentrouter' ? body.provider : null;
+    return { ready: body?.configured === true && provider !== null, provider };
+  } catch { return { ready: false, provider: null }; }
 }
 
 export const ai = {
@@ -58,12 +61,24 @@ export const sendMessageToGemini = async (
     headers: { 'content-type': 'application/json', 'idempotency-key': crypto.randomUUID() },
     body: JSON.stringify({ message: prompt.trim(), history: prior, locale: language, mode }),
   });
-  let body: { answer?: unknown; error?: string; sources?: unknown };
-  try { body = await response.json(); } catch { return unavailable(); }
+  let body: { answer?: unknown; error?: string; sources?: unknown; diagnosticId?: string };
+  try { body = await response.json(); } catch {
+    const error = new Error('invalid_provider_response');
+    error.name = 'AI_INVALID_PROVIDER_RESPONSE';
+    throw error;
+  }
   if (!response.ok || typeof body.answer !== 'string' || !body.answer.trim()) {
-    const error = new Error(body.error || 'provider_unavailable');
+    const error = new Error(body.error || 'provider_unavailable') as Error & { diagnosticId?: string };
+    const diagnosticId = body.diagnosticId || response.headers.get('x-mahdiyar-diagnostic-id') || undefined;
+    if (diagnosticId && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(diagnosticId)) error.diagnosticId = diagnosticId;
     error.name = body.error === 'quota_exhausted' ? 'AI_QUOTA_EXHAUSTED'
-      : body.error === 'sources_unavailable' ? 'AI_SOURCES_UNAVAILABLE' : AI_PROVIDER_UNAVAILABLE;
+      : body.error === 'sources_unavailable' ? 'AI_SOURCES_UNAVAILABLE'
+      : body.error === 'provider_rate_limited' ? 'AI_PROVIDER_RATE_LIMITED'
+      : body.error === 'provider_timeout' ? 'AI_PROVIDER_TIMEOUT'
+      : body.error === 'request_cancelled' ? 'AI_REQUEST_CANCELLED'
+      : body.error === 'invalid_provider_response' ? 'AI_INVALID_PROVIDER_RESPONSE'
+      : ['provider_unavailable', 'provider_auth_failed', 'provider_rejected_request', 'quota_unavailable'].includes(body.error || '') ? 'AI_SERVICE_ERROR'
+      : AI_PROVIDER_UNAVAILABLE;
     throw error;
   }
   const sources = Array.isArray(body.sources) ? body.sources.filter((source): source is Source =>
