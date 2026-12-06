@@ -60,18 +60,9 @@ export const ChatInterface: React.FC = () => {
       return;
     }
     let active = true;
-    let resetTimer: number | undefined;
     const refresh = async () => {
       const status = await getTextQuotaStatus();
-      if (!active) return;
-      const next = status ? { remaining: status.remaining, resetAt: status.resetAt } : null;
-      setQuotaStatus(next);
-      if (resetTimer !== undefined) window.clearTimeout(resetTimer);
-      const resetAt = next ? Date.parse(next.resetAt) : Number.NaN;
-      if (Number.isFinite(resetAt)) {
-        const delay = Math.min(Math.max(resetAt - Date.now() + 1000, 1000), 2_147_000_000);
-        resetTimer = window.setTimeout(() => { void refresh(); }, delay);
-      }
+      if (active) setQuotaStatus(status ? { remaining: status.remaining, resetAt: status.resetAt } : null);
     };
     const refreshWhenVisible = () => {
       if (document.visibilityState === 'visible') void refresh();
@@ -81,11 +72,19 @@ export const ChatInterface: React.FC = () => {
     document.addEventListener('visibilitychange', refreshWhenVisible);
     return () => {
       active = false;
-      if (resetTimer !== undefined) window.clearTimeout(resetTimer);
       window.removeEventListener('online', refreshWhenVisible);
       document.removeEventListener('visibilitychange', refreshWhenVisible);
     };
   }, [textProviderReady]);
+
+  useEffect(() => {
+    if (!textProviderReady || !quotaStatus?.resetAt) return;
+    const resetAt = Date.parse(quotaStatus.resetAt);
+    if (!Number.isFinite(resetAt)) return;
+    const delay = Math.min(Math.max(resetAt - Date.now() + 1000, 1000), 2_147_000_000);
+    const timer = window.setTimeout(() => { void refreshQuota(); }, delay);
+    return () => window.clearTimeout(timer);
+  }, [textProviderReady, quotaStatus?.resetAt, refreshQuota]);
 
   // 1. Initialize Session (Migration & Load)
   useEffect(() => {

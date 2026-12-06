@@ -21,7 +21,7 @@ const bundle = (await Promise.all(files.filter((file) => /\.(?:js|css|html)$/.te
 
 assert.ok(files.some((file) => file.endsWith('.js')), 'production JavaScript bundle must exist');
 assert.ok(files.some((file) => file.endsWith('.css')), 'locally compiled stylesheet must exist');
-assert.match(html, /<script[^>]+src="\/assets\//, 'HTML must load the locally bundled application');
+assert.match(html, /<script[^>]+src="\/(?:[^"/]+\/)*assets\//, 'HTML must load the locally bundled application');
 assert.doesNotMatch(html, /<script[^>]+src="https?:/i, 'HTML must not load third-party scripts');
 assert.doesNotMatch(html, /rel="stylesheet"[^>]+href="https?:/i, 'HTML must not load third-party stylesheets');
 for (const marker of ['MAHDIYAR_CI_KEY_SENTINEL', 'GEMINI_API_KEY', 'process.env.API_KEY', 'new GoogleGenAI']) {
