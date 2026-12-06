@@ -215,16 +215,28 @@ export const ChatInterface: React.FC = () => {
       saveMessagesToSession(finalHistory);
     } catch (error) {
       setInput(userMsg.text);
+      const requestError = error instanceof Error ? error as Error & { diagnosticId?: string } : null;
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
         role: 'model',
-        text: error instanceof Error && error.name === 'AI_QUOTA_EXHAUSTED'
+        text: requestError?.name === 'AI_QUOTA_EXHAUSTED'
           ? (language === 'fa' ? 'سهمیهٔ امروز مهدی‌یار تمام شده است. لطفاً فردا دوباره امتحان کنید.' : 'MahdiYar has reached today’s limit. Please try again tomorrow.')
-          : error instanceof Error && error.name === 'AI_SOURCES_UNAVAILABLE'
+          : requestError?.name === 'AI_SOURCES_UNAVAILABLE'
             ? t('mahdiyar.messages.sources_unavailable')
-          : error instanceof Error && error.name === 'AI_PROVIDER_UNAVAILABLE'
+          : requestError?.name === 'AI_PROVIDER_RATE_LIMITED'
+            ? t('mahdiyar.messages.provider_rate_limited')
+          : requestError?.name === 'AI_PROVIDER_TIMEOUT'
+            ? t('mahdiyar.messages.provider_timeout')
+          : requestError?.name === 'AI_INVALID_PROVIDER_RESPONSE'
+            ? t('mahdiyar.messages.provider_invalid_response')
+          : requestError?.name === 'AI_REQUEST_CANCELLED'
+            ? t('mahdiyar.messages.request_cancelled')
+          : requestError?.name === 'AI_SERVICE_ERROR'
+            ? t('mahdiyar.messages.provider_unavailable')
+          : requestError?.name === 'AI_PROVIDER_UNAVAILABLE'
             ? t('mahdiyar.messages.ai_unavailable')
             : t('mahdiyar.messages.error_network'),
+        diagnosticId: requestError?.diagnosticId,
         isError: true,
         timestamp: Date.now(),
       };
@@ -555,6 +567,7 @@ export const ChatInterface: React.FC = () => {
           
           <button
             onClick={handleSend}
+            aria-label={t('mahdiyar.actions.send')}
             disabled={!textProviderReady || isLoading || !input.trim() || isRecording}
             className={`w-14 h-14 rounded-full flex-shrink-0 transition-all duration-200 flex items-center justify-center ${
               (!input.trim() && !selectedImage) || isLoading || isRecording

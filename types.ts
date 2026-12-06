@@ -14,6 +14,7 @@ export interface Message {
   text: string;
   image?: string; // Base64 string for image attachment
   sources?: Source[];
+  diagnosticId?: string;
   isError?: boolean;
   timestamp: number;
 }

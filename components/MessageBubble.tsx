@@ -155,6 +155,11 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, voiceSett
             <p className="whitespace-pre-wrap">
                 {renderHighlightedText(message.text, highlightTerm)}
             </p>
+            {!isUser && message.isError && message.diagnosticId && (
+              <p className="mt-2 border-t border-current/15 pt-2 text-[11px] opacity-80" dir="ltr">
+                {t('mahdiyar.messages.diagnostic_id')}: <code>{message.diagnosticId}</code>
+              </p>
+            )}
             
             {/* Sources */}
             {!isUser && message.sources && message.sources.length > 0 && (
