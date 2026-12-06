@@ -27,6 +27,7 @@ export const ChatInterface: React.FC = () => {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const lastSentModeRef = useRef<ChatMode | null>(null);
+  const modeContextStartRef = useRef(0);
   const sendingRef = useRef(false);
 
   const refreshQuota = useCallback(async () => {
@@ -58,11 +59,33 @@ export const ChatInterface: React.FC = () => {
       setQuotaStatus(null);
       return;
     }
-    const refresh = () => { void refreshQuota(); };
-    refresh();
-    window.addEventListener('online', refresh);
-    return () => window.removeEventListener('online', refresh);
-  }, [textProviderReady, refreshQuota]);
+    let active = true;
+    let resetTimer: number | undefined;
+    const refresh = async () => {
+      const status = await getTextQuotaStatus();
+      if (!active) return;
+      const next = status ? { remaining: status.remaining, resetAt: status.resetAt } : null;
+      setQuotaStatus(next);
+      if (resetTimer !== undefined) window.clearTimeout(resetTimer);
+      const resetAt = next ? Date.parse(next.resetAt) : Number.NaN;
+      if (Number.isFinite(resetAt)) {
+        const delay = Math.min(Math.max(resetAt - Date.now() + 1000, 1000), 2_147_000_000);
+        resetTimer = window.setTimeout(() => { void refresh(); }, delay);
+      }
+    };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') void refresh();
+    };
+    void refresh();
+    window.addEventListener('online', refreshWhenVisible);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    return () => {
+      active = false;
+      if (resetTimer !== undefined) window.clearTimeout(resetTimer);
+      window.removeEventListener('online', refreshWhenVisible);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, [textProviderReady]);
 
   // 1. Initialize Session (Migration & Load)
   useEffect(() => {
@@ -211,7 +234,10 @@ export const ChatInterface: React.FC = () => {
     setIsSearchVisible(false);
 
     try {
-      const requestHistory = lastSentModeRef.current === mode ? newHistory : [userMsg];
+      if (lastSentModeRef.current !== mode) modeContextStartRef.current = messages.length;
+      const requestHistory = lastSentModeRef.current === mode
+        ? newHistory.slice(modeContextStartRef.current)
+        : [userMsg];
       const response = await sendMessageToGemini(userMsg.text, requestHistory, mode, language);
       
       const modelMsg: Message = {
@@ -306,7 +332,10 @@ export const ChatInterface: React.FC = () => {
                     value={mode} 
                     onChange={(event) => {
                       const nextMode = event.target.value as ChatMode;
-                      if (nextMode !== mode && lastSentModeRef.current !== null) setContextNotice(true);
+                      if (nextMode !== mode) {
+                        modeContextStartRef.current = messages.length;
+                        if (lastSentModeRef.current !== null) setContextNotice(true);
+                      }
                       setMode(nextMode);
                     }}
                     disabled={isLoading}
