@@ -109,6 +109,8 @@ export const ChatInterface: React.FC = () => {
           const firstUserMsg = newMessages.find(m => m.role === 'user');
           if (firstUserMsg) {
               title = firstUserMsg.text.slice(0, 40) + (firstUserMsg.text.length > 40 ? '...' : '');
+          } else if (newMessages[newMessages.length - 1]?.isError) {
+              title = t('mahdiyar.profile.new_chat');
           } else if (existingIndex >= 0) {
               title = sessions[existingIndex].title;
           }
