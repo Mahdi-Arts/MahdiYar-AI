@@ -12,6 +12,7 @@ export const AI_PROVIDER_UNAVAILABLE_MESSAGE =
   "MahdiYar AI is not configured on a secure server. No content was sent.";
 
 export type TextProviderStatus = { ready: boolean; provider: 'workers_ai' | 'agentrouter' | null };
+export type TextQuotaStatus = { remaining: number; resetAt: string; cohort: 'guest' | 'member' };
 
 export async function getTextProviderStatus(): Promise<TextProviderStatus> {
   if (!navigator.onLine) return { ready: false, provider: null };
@@ -22,6 +23,20 @@ export async function getTextProviderStatus(): Promise<TextProviderStatus> {
     const provider = body?.provider === 'workers_ai' || body?.provider === 'agentrouter' ? body.provider : null;
     return { ready: body?.configured === true && provider !== null, provider };
   } catch { return { ready: false, provider: null }; }
+}
+
+export async function getTextQuotaStatus(): Promise<TextQuotaStatus | null> {
+  if (!navigator.onLine) return null;
+  try {
+    const response = await fetch('/api/mahdiyar/quota?service=chat', { method: 'GET', cache: 'no-store' });
+    if (!response.ok) return null;
+    const body = await response.json();
+    if (body?.unit !== 'requests' || body?.service !== 'chat'
+      || !['guest', 'member'].includes(body?.cohort)
+      || !Number.isSafeInteger(body?.remaining) || body.remaining < 0
+      || typeof body?.resetAt !== 'string' || !Number.isFinite(Date.parse(body.resetAt))) return null;
+    return { remaining: body.remaining, resetAt: body.resetAt, cohort: body.cohort };
+  } catch { return null; }
 }
 
 export const ai = {
