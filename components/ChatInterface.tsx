@@ -33,6 +33,7 @@ export const ChatInterface: React.FC = () => {
   const refreshQuota = useCallback(async () => {
     const status = await getTextQuotaStatus();
     setQuotaStatus(status ? { remaining: status.remaining, resetAt: status.resetAt } : null);
+    return status;
   }, []);
 
   const starterPrompts = language === 'fa'
@@ -60,18 +61,9 @@ export const ChatInterface: React.FC = () => {
       return;
     }
     let active = true;
-    let resetTimer: number | undefined;
     const refresh = async () => {
       const status = await getTextQuotaStatus();
-      if (!active) return;
-      const next = status ? { remaining: status.remaining, resetAt: status.resetAt } : null;
-      setQuotaStatus(next);
-      if (resetTimer !== undefined) window.clearTimeout(resetTimer);
-      const resetAt = next ? Date.parse(next.resetAt) : Number.NaN;
-      if (Number.isFinite(resetAt)) {
-        const delay = Math.min(Math.max(resetAt - Date.now() + 1000, 1000), 2_147_000_000);
-        resetTimer = window.setTimeout(() => { void refresh(); }, delay);
-      }
+      if (active) setQuotaStatus(status ? { remaining: status.remaining, resetAt: status.resetAt } : null);
     };
     const refreshWhenVisible = () => {
       if (document.visibilityState === 'visible') void refresh();
@@ -81,11 +73,32 @@ export const ChatInterface: React.FC = () => {
     document.addEventListener('visibilitychange', refreshWhenVisible);
     return () => {
       active = false;
-      if (resetTimer !== undefined) window.clearTimeout(resetTimer);
       window.removeEventListener('online', refreshWhenVisible);
       document.removeEventListener('visibilitychange', refreshWhenVisible);
     };
   }, [textProviderReady]);
+
+  useEffect(() => {
+    if (!textProviderReady || !quotaStatus?.resetAt) return;
+    let active = true;
+    let timer: number | undefined;
+    const schedule = (resetAtValue: string, retryDelay?: number) => {
+      const resetAt = Date.parse(resetAtValue);
+      if (!Number.isFinite(resetAt)) return;
+      const delay = retryDelay ?? Math.min(Math.max(resetAt - Date.now() + 1000, 1000), 2_147_000_000);
+      timer = window.setTimeout(async () => {
+        const status = await refreshQuota();
+        if (!active) return;
+        if (status?.resetAt && status.resetAt !== resetAtValue) schedule(status.resetAt);
+        else schedule(resetAtValue, Math.min((retryDelay ?? 500) * 2, 60_000));
+      }, delay);
+    };
+    schedule(quotaStatus.resetAt);
+    return () => {
+      active = false;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [textProviderReady, quotaStatus?.resetAt, refreshQuota]);
 
   // 1. Initialize Session (Migration & Load)
   useEffect(() => {
