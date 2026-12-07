@@ -328,10 +328,15 @@ export const ChatInterface: React.FC = () => {
     return textMatch || sourceMatch;
   });
 
-  const quotaResetTime = quotaStatus?.remaining === 0
-    ? new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-US', {
-      timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit',
-    }).format(new Date(quotaStatus.resetAt))
+  const quotaResetTimes = quotaStatus
+    ? {
+      tehran: new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-US', {
+        timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit',
+      }).format(new Date(quotaStatus.resetAt)),
+      utc: new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-US', {
+        timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+      }).format(new Date(quotaStatus.resetAt)),
+    }
     : null;
 
   return (
@@ -477,13 +482,13 @@ export const ChatInterface: React.FC = () => {
             {t('mahdiyar.messages.ai_unavailable')}
           </p>
         ) : <p role="status" className="mx-auto mb-3 max-w-3xl text-xs text-gray-600 dark:text-gray-300">{language === 'fa'
-          ? `پاسخ متنی با ${textProvider === 'agentrouter' ? 'AgentRouter' : 'Cloudflare Workers AI'} پردازش می‌شود؛ اطلاعات محرمانه نفرستید.`
-          : `Text is processed by ${textProvider === 'agentrouter' ? 'AgentRouter' : 'Cloudflare Workers AI'}. Do not send sensitive information.`}</p>}
+          ? `متن پیام برای پاسخ به ${textProvider === 'agentrouter' ? 'AgentRouter' : 'Cloudflare Workers AI'} ارسال می‌شود؛ تاریخچه در همین مرورگر ذخیره می‌شود. اطلاعات محرمانه نفرستید.`
+          : `Your message is sent to ${textProvider === 'agentrouter' ? 'AgentRouter' : 'Cloudflare Workers AI'} for a response. Chat history is stored in this browser. Do not send sensitive information.`}</p>}
         {quotaStatus && (
           <p role="status" data-chat-quota className="mx-auto mb-3 max-w-3xl text-xs text-gray-600 dark:text-gray-300">
             {language === 'fa'
-              ? `سهمیهٔ امروز: ${new Intl.NumberFormat('fa-IR').format(quotaStatus.remaining)} درخواست${quotaResetTime ? `؛ بازنشانی ساعت ${quotaResetTime} به وقت تهران` : ''}.`
-              : `Today: ${new Intl.NumberFormat('en-US').format(quotaStatus.remaining)} requests remaining${quotaResetTime ? `; resets at ${quotaResetTime} Tehran time` : ''}.`}
+              ? `ظرفیت امروز: ${new Intl.NumberFormat('fa-IR').format(quotaStatus.remaining)} درخواست؛ بازنشانی ${quotaResetTimes?.tehran} تهران (${quotaResetTimes?.utc} UTC).`
+              : `Today: ${new Intl.NumberFormat('en-US').format(quotaStatus.remaining)} requests available; resets at ${quotaResetTimes?.tehran} Tehran (${quotaResetTimes?.utc} UTC).`}
           </p>
         )}
         <div className="relative flex items-end gap-3 max-w-3xl mx-auto">
