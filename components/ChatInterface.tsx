@@ -20,6 +20,7 @@ export const ChatInterface: React.FC = () => {
   const [quotaStatus, setQuotaStatus] = useState<{ remaining: number; resetAt: string } | null>(null);
   const [isClearConfirming, setIsClearConfirming] = useState(false);
   const [contextNotice, setContextNotice] = useState(false);
+  const [cancelNotice, setCancelNotice] = useState(false);
   
   const [messages, setMessages] = useState<Message[]>([]);
 
@@ -233,6 +234,7 @@ export const ChatInterface: React.FC = () => {
   const handleSend = async () => {
     if (!textProviderReady || !input.trim() || isLoading || sendingRef.current || quotaStatus?.remaining === 0) return;
     sendingRef.current = true;
+    setCancelNotice(false);
     // شناسهٔ گفت‌وگوی مبدأ را نگه می‌داریم تا پاسخ دیررس وارد گفت‌وگوی تازه نشود
     const sessionAtSend = activeSessionId;
     const controller = new AbortController();
@@ -280,6 +282,15 @@ export const ChatInterface: React.FC = () => {
       const requestError = error instanceof Error ? error as Error & { diagnosticId?: string } : null;
       // لغو درخواست یا تعویض گفت‌وگو نباید پیام خطا در گفت‌وگوی تازه بنویسد
       if (activeSessionRef.current !== sessionAtSend) return;
+      // لغو آگاهانه، خطا نیست: پیام خوش‌بینانه حذف و متن به کادر برمی‌گردد
+      if (requestError?.name === 'AI_REQUEST_CANCELLED') {
+        setMessages(messages);
+        saveMessagesToSession(messages);
+        setInput(userMsg.text);
+        setCancelNotice(true);
+        return;
+      }
+      setCancelNotice(false);
       setInput(userMsg.text);
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
@@ -452,6 +463,11 @@ export const ChatInterface: React.FC = () => {
               {language === 'fa'
                 ? 'حالت عوض شد؛ پیام‌های قبلی فقط در تاریخچه می‌مانند و برای پاسخ بعدی ارسال نمی‌شوند.'
                 : 'Mode changed. Earlier messages stay in your history and will not be sent with the next request.'}
+            </p>
+          )}
+          {cancelNotice && (
+            <p role="status" data-chat-cancelled className="text-xs font-semibold text-gray-700 dark:text-gray-200">
+              {t('mahdiyar.messages.request_cancelled')}
             </p>
           )}
       </div>
