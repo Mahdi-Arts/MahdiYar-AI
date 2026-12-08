@@ -66,16 +66,28 @@ export const sendMessageToGemini = async (
   history: Message[],
   mode: ChatMode,
   language: string,
-  image?: string
+  image?: string,
+  signal?: AbortSignal
 ): Promise<{ text: string; sources: Source[]; generatedImage?: string }> => {
   if (image || !prompt.trim() || prompt.length > 1200) return unavailable();
   const prior = history.slice(0, -1).filter((item) => item.id !== 'welcome' && !item.isError && !item.image)
     .slice(-4).map((item) => ({ role: item.role === 'model' ? 'assistant' : 'user', content: item.text.slice(0, 1200) }));
-  const response = await fetch('/api/mahdiyar/chat', {
-    method: 'POST', cache: 'no-store',
-    headers: { 'content-type': 'application/json', 'idempotency-key': crypto.randomUUID() },
-    body: JSON.stringify({ message: prompt.trim(), history: prior, locale: language, mode }),
-  });
+  let response: Response;
+  try {
+    response = await fetch('/api/mahdiyar/chat', {
+      method: 'POST', cache: 'no-store', signal,
+      headers: { 'content-type': 'application/json', 'idempotency-key': crypto.randomUUID() },
+      body: JSON.stringify({ message: prompt.trim(), history: prior, locale: language, mode }),
+    });
+  } catch (error) {
+    // لغو آگاهانهٔ کاربر با AbortController باید به‌جای خطای شبکه گزارش شود
+    if (signal?.aborted || (error instanceof DOMException && error.name === 'AbortError')) {
+      const cancelled = new Error('request_cancelled');
+      cancelled.name = 'AI_REQUEST_CANCELLED';
+      throw cancelled;
+    }
+    throw error;
+  }
   let body: { answer?: unknown; error?: string; sources?: unknown; diagnosticId?: string };
   try { body = await response.json(); } catch {
     const error = new Error('invalid_provider_response');

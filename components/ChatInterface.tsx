@@ -29,6 +29,10 @@ export const ChatInterface: React.FC = () => {
   const lastSentModeRef = useRef<ChatMode | null>(null);
   const modeContextStartRef = useRef(0);
   const sendingRef = useRef(false);
+  // کنترل لغو درخواست جاری و جلوگیری از ورود پاسخ دیررس به گفت‌وگوی تازه
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const activeSessionRef = useRef(activeSessionId);
+  activeSessionRef.current = activeSessionId;
 
   const refreshQuota = useCallback(async () => {
     const status = await getTextQuotaStatus();
@@ -229,6 +233,10 @@ export const ChatInterface: React.FC = () => {
   const handleSend = async () => {
     if (!textProviderReady || !input.trim() || isLoading || sendingRef.current || quotaStatus?.remaining === 0) return;
     sendingRef.current = true;
+    // شناسهٔ گفت‌وگوی مبدأ را نگه می‌داریم تا پاسخ دیررس وارد گفت‌وگوی تازه نشود
+    const sessionAtSend = activeSessionId;
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     const userMsg: Message = {
       id: Date.now().toString(),
@@ -251,7 +259,9 @@ export const ChatInterface: React.FC = () => {
       const requestHistory = lastSentModeRef.current === mode
         ? newHistory.slice(modeContextStartRef.current)
         : [userMsg];
-      const response = await sendMessageToGemini(userMsg.text, requestHistory, mode, language);
+      const response = await sendMessageToGemini(userMsg.text, requestHistory, mode, language, undefined, controller.signal);
+      // اگر کاربر در این فاصله گفت‌وگوی تازه باز کرده باشد، پاسخ دور ریخته می‌شود
+      if (activeSessionRef.current !== sessionAtSend) return;
       
       const modelMsg: Message = {
         id: (Date.now() + 1).toString(),
@@ -267,8 +277,10 @@ export const ChatInterface: React.FC = () => {
       lastSentModeRef.current = mode;
       setContextNotice(false);
     } catch (error) {
-      setInput(userMsg.text);
       const requestError = error instanceof Error ? error as Error & { diagnosticId?: string } : null;
+      // لغو درخواست یا تعویض گفت‌وگو نباید پیام خطا در گفت‌وگوی تازه بنویسد
+      if (activeSessionRef.current !== sessionAtSend) return;
+      setInput(userMsg.text);
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
         role: 'model',
@@ -298,10 +310,20 @@ export const ChatInterface: React.FC = () => {
       saveMessagesToSession(finalHistory);
     } finally {
       sendingRef.current = false;
+      abortControllerRef.current = null;
       setIsLoading(false);
       void refreshQuota();
     }
   };
+
+  // لغو آگاهانهٔ درخواست در حال اجرا؛ درخواست سمت سرور هم با AbortSignal بسته می‌شود
+  const handleCancelRequest = () => {
+    abortControllerRef.current?.abort();
+  };
+
+  useEffect(() => () => {
+    abortControllerRef.current?.abort();
+  }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -341,7 +363,7 @@ export const ChatInterface: React.FC = () => {
 
   return (
     <>
-    <div className="flex flex-col h-[calc(100vh-140px)] bg-white dark:bg-gray-800 rounded-2xl shadow-sm border dark:border-gray-700 overflow-hidden relative transition-colors duration-300">
+    <div className="flex flex-col h-[calc(100vh-140px)] supports-[height:100dvh]:h-[calc(100dvh-140px)] bg-white dark:bg-gray-800 rounded-2xl shadow-sm border dark:border-gray-700 overflow-hidden relative transition-colors duration-300">
       {/* Top Bar */}
       <div className="px-4 py-3 border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-900 flex flex-col gap-2 transition-colors duration-300 z-20">
           <div className="flex items-center justify-between flex-wrap gap-2">
@@ -464,13 +486,22 @@ export const ChatInterface: React.FC = () => {
         )}
         
         {isLoading && (
-          <div className="flex justify-start">
+          <div className="flex items-center justify-between gap-3">
             <div className="bg-gray-100 dark:bg-gray-700 rounded-2xl rounded-tr-none px-6 py-4 flex items-center gap-3 transition-colors">
                <Loader2 className="animate-spin text-islamic-gold" size={18} />
                <span className="text-xs text-gray-500 dark:text-gray-300 mx-2">
                  {mode === 'project' ? t('mahdiyar.chat.thinking') : t('mahdiyar.chat.writing')}
                </span>
             </div>
+            <button
+              type="button"
+              data-chat-cancel
+              onClick={handleCancelRequest}
+              aria-label={t('mahdiyar.actions.cancel')}
+              className="min-h-11 rounded-xl border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-700 transition hover:border-red-300 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-islamic-light dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:hover:text-red-400"
+            >
+              {t('mahdiyar.actions.cancel')}
+            </button>
           </div>
         )}
       </div>
@@ -489,6 +520,13 @@ export const ChatInterface: React.FC = () => {
             {language === 'fa'
               ? `ظرفیت امروز: ${new Intl.NumberFormat('fa-IR').format(quotaStatus.remaining)} درخواست؛ بازنشانی ${quotaResetTimes?.tehran} تهران (${quotaResetTimes?.utc} UTC).`
               : `Today: ${new Intl.NumberFormat('en-US').format(quotaStatus.remaining)} requests available; resets at ${quotaResetTimes?.tehran} Tehran (${quotaResetTimes?.utc} UTC).`}
+          </p>
+        )}
+        {quotaStatus?.remaining === 0 && (
+          <p role="alert" data-chat-quota-exhausted className="mx-auto mb-3 max-w-3xl rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+            {language === 'fa'
+              ? `سهمیهٔ امروز به پایان رسیده است. کادر نوشتن تا بازنشانی ${quotaResetTimes?.tehran} تهران غیرفعال می‌ماند؛ متن پیش‌نویس شما حفظ می‌شود.`
+              : `Today’s quota is used up. The composer stays disabled until ${quotaResetTimes?.tehran} Tehran; your draft text is preserved.`}
           </p>
         )}
         <div className="relative flex items-end gap-3 max-w-3xl mx-auto">

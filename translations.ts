@@ -47,7 +47,8 @@ export const translations: Record<string, any> = {
         share: "اشتراک‌گذاری",
         share_title: "پاسخ مَهدی‌یار",
         read_aloud: "خواندن متن",
-        live_chat: "گفتگوی زنده"
+        live_chat: "گفتگوی زنده",
+        cancel: "لغو درخواست"
       },
       settings: {
         title: "تنظیمات صدا",
@@ -194,7 +195,8 @@ export const translations: Record<string, any> = {
         share: "Share",
         share_title: "MahdiYar Response",
         read_aloud: "Read Aloud",
-        live_chat: "Live Chat"
+        live_chat: "Live Chat",
+        cancel: "Cancel request"
       },
       settings: {
         title: "Audio Settings",
