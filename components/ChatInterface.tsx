@@ -1,9 +1,9 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Send, Search, Brain, Globe, Loader2, Trash2, X, RotateCcw } from 'lucide-react';
+import { Send, Search, Brain, Loader2, Trash2, X } from 'lucide-react';
 import { Message, ChatMode, ChatSession } from '../types';
 import { getTextProviderStatus, getTextQuotaStatus, sendMessageToGemini } from '../services/geminiService';
-import { loadSessions } from '../lib/storage';
+import { loadSessions, resolveSession } from '../lib/storage';
 import { MessageBubble } from './MessageBubble';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useUser } from '../contexts/UserContext';
@@ -106,49 +106,19 @@ export const ChatInterface: React.FC = () => {
     };
   }, [textProviderReady, quotaStatus?.resetAt, refreshQuota]);
 
-  // 1. Initialize Session (Migration & Load)
-  useEffect(() => {
-    const initializeSession = () => {
-        const sessions = loadSessions();
-
-        // If we have an activeSessionId, try to load it
-        if (activeSessionId) {
-            const currentSession = sessions.find(s => s.id === activeSessionId);
-            if (currentSession) {
-                setMessages(currentSession.messages);
-                return;
-            }
-        }
-
-        // If no active ID or ID not found, create a NEW one or load the most recent
-        if (sessions.length === 0) {
-            startNewSession();
-        } else if (!activeSessionId) {
-            const lastSession = sessions.sort((a, b) => b.lastUpdated - a.lastUpdated)[0];
-            setActiveSessionId(lastSession.id);
-            setMessages(lastSession.messages);
-        } else {
-            setMessages([getWelcomeMessage()]);
-        }
-    };
-
-    initializeSession();
-  }, [activeSessionId]);
-
-  const getWelcomeMessage = (): Message => ({
+  const welcomeText = t('mahdiyar.messages.welcome');
+  const getWelcomeMessage = useCallback((): Message => ({
       id: 'welcome',
       role: 'model',
-      text: t('mahdiyar.messages.welcome'),
+      text: welcomeText,
       timestamp: Date.now(),
-  });
+  }), [welcomeText]);
 
-  const startNewSession = () => {
-      lastSentModeRef.current = null;
-      setContextNotice(false);
-      const newId = Date.now().toString();
-      setActiveSessionId(newId);
-      setMessages([getWelcomeMessage()]);
-  };
+  useEffect(() => {
+    const session = resolveSession(loadSessions(), activeSessionId);
+    if (session.id !== activeSessionId) setActiveSessionId(session.id);
+    setMessages(session.messages ?? [getWelcomeMessage()]);
+  }, [activeSessionId, setActiveSessionId, getWelcomeMessage]);
 
   // 2. Save Messages to Session
   const saveMessagesToSession = (newMessages: Message[]) => {

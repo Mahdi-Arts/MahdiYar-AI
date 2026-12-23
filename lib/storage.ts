@@ -19,3 +19,15 @@ export function loadSessions(storage: Pick<Storage, 'getItem'> = localStorage): 
     return [];
   }
 }
+
+/** A new chat has an ID before its first message is persisted. Keep that ID stable. */
+export function resolveSession(sessions: ChatSession[], activeId: string | null) {
+  const saved = activeId
+    ? sessions.find(session => session.id === activeId)
+    : sessions.reduce<ChatSession | undefined>((latest, session) =>
+        !latest || session.lastUpdated > latest.lastUpdated ? session : latest, undefined);
+  return {
+    id: saved?.id || activeId || Date.now().toString(),
+    messages: saved?.messages,
+  };
+}
