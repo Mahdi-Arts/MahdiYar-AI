@@ -1,4 +1,5 @@
 
+import { loadSessions } from '../lib/storage';
 import React, { useState, useEffect } from 'react';
 import { 
   User, Settings, BarChart2, Volume2, UserRound, Globe, History, Calendar, 
@@ -32,7 +33,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
 
   const loadData = () => {
     if (typeof window !== 'undefined') {
-      const savedSessions = localStorage.getItem('chat_sessions');
+      const savedSessions = JSON.stringify(loadSessions());
       if (savedSessions) {
         try {
           const parsedSessions: ChatSession[] = JSON.parse(savedSessions);
