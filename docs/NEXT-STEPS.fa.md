@@ -4,14 +4,12 @@
 - افزودن `@types/react` و فعال‌کردن `strict`
 - خواندن امن تاریخچه، صفحه‌ی خطا، پاک‌سازی فقط کلیدهای برنامه
 - اصلاح `Enter` هنگام IME، برچسب‌های دسترس‌پذیری، کاهش حرکت
-- CSP در build، ESLint، Vitest
+- CSP در build، ESLint، Vitest (اضافه‌شده به CI)
 
 ## کارهای شما
-- [ ] ساخت PR از `feat/rag-provider-upgrade` به `main`
-- [ ] افزودن سه خط زیر در انتهای `.github/workflows/ci.yml`، به‌جای `npx tsc --noEmit`:
-      `- run: npm run typecheck` ، `- run: npm run lint` ، `- run: npm test`
+- [ ] ارسال شاخه: `git push -u origin feat/rag-provider-upgrade`
+- [ ] ساخت PR به `main` و بررسی سبزبودن CI
 - [ ] آزمایش نسخه‌ی build در مرورگر و بررسی خطای CSP در کنسول
-- [ ] حذف شاخه‌ی `upload`
 - [ ] در دسترس گذاشتن کد سرور `/api/mahdiyar`
 - [ ] تهیه‌ی دیتاست دینی با مجوز مکتوب (متن، URL، تاریخ بررسی)
 
