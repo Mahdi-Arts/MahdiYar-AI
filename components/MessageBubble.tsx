@@ -149,7 +149,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, highlight
              </div>
           )}
           
-          <span className="text-[10px] text-gray-400 mt-1 px-1 opacity-70">
+          <span className="text-xs text-gray-600 dark:text-gray-300 mt-1 px-1">
             {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </span>
         </div>

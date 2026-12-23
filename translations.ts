@@ -68,6 +68,7 @@ export const translations: Record<string, any> = {
         }
       },
       modes: {
+        label: "حالت گفت‌وگو",
         research: "پژوهشی (دقیق + منابع)",
         deep: "تفکر عمیق (پیچیده)",
         fast: "گفت‌وگوی عمومی (بدون منبع)",
@@ -216,6 +217,7 @@ export const translations: Record<string, any> = {
         }
       },
       modes: {
+        label: "Chat mode",
         research: "Research (Accurate + Sources)",
         deep: "Deep Think (Complex)",
         fast: "General chat (No sources)",

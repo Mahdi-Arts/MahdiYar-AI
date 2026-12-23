@@ -342,7 +342,7 @@ export const LiveSession: React.FC<LiveSessionProps> = ({ onClose, voiceSettings
                       </div>
                   ) : (
                       filteredMessages.map((msg) => (
-                          <MessageBubble key={msg.id} message={msg} voiceSettings={voiceSettings} highlightTerm={searchQuery} />
+                          <MessageBubble key={msg.id} message={msg} highlightTerm={searchQuery} />
                       ))
                   )}
                   <div ref={messagesEndRef} />
