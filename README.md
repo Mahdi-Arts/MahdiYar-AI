@@ -1,39 +1,109 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# مهدی‌یار هوش مصنوعی
 
-# Run and deploy your AI Studio app
+رابط وب مهدی‌یار برای گفت‌وگوی متنی، مدیریت نشست‌ها و معرفی قابلیت‌های پروژه است. این مخزن کد سمت مرورگر را نگه می‌دارد. سرویس‌دهندهٔ چت و منطق ارائه‌دهندهٔ مدل در مخزن سایت MahdiArts.ir قرار دارند.
 
-This contains everything you need to run your app locally.
+## وضعیت قابلیت‌ها
 
-View your app in AI Studio: https://ai.studio/apps/drive/1zXxY6vZAFSX7lUposctiEu-c5dWPg3Rm
+| بخش | وضعیت |
+|---|---|
+| گفت‌وگوی متنی | فقط وقتی فعال می‌شود که API هم‌مبدأ سایت در دسترس و ارائه‌دهنده روی سرور پیکربندی شده باشد |
+| سهمیه و وضعیت ارائه‌دهنده | از مسیرهای API سایت خوانده می‌شود |
+| تاریخچه و تنظیمات کاربر | در ذخیره‌سازی محلی همان مرورگر نگهداری می‌شود |
+| پیش‌نمایش | سه سناریوی ساختگی و ثابت دارد. به مدل یا حساب کاربری وصل نمی‌شود و پاسخ دینی یا منبع واقعی تولید نمی‌کند |
+| پروفایل، تنظیمات و شرح پروژه | رابط کاربری محلی پروژه است |
+| تصویر، گفتار زنده، تبدیل گفتار به متن و متن به گفتار | در این نسخه فعال نیست |
+| پاسخ دینی مستند و RAG | هنوز در این مخزن پیاده‌سازی نشده است |
 
-## Provider availability and key handling
+اجرای مستقل این پروژه، API چت را فراهم نمی‌کند. اگر رابط خارج از دامنه‌ای اجرا شود که مسیرهای API مهدی‌یار را ارائه می‌دهد، چت هوشمند غیرفعال می‌ماند. متن کاربر در این حالت برای ارائه‌دهنده‌ای ارسال نمی‌شود.
 
-This repository is a browser application and does not contain a provider key or
-server. When embedded in MahdiArts.ir, its text chat uses the site's same-origin
-`/api/mahdiyar/chat` endpoint; the provider binding and quota checks stay in the
-site's Cloudflare Worker. A standalone build has no matching backend and fails
-closed. Image generation, transcription, text-to-speech, and live voice remain
-disabled. Never add provider keys to Vite `define`, browser environment
-variables, or static build assets.
+## فناوری‌ها
 
-## Run Locally
+- React 19 و TypeScript با تنظیمات سخت‌گیرانه
+- Vite برای توسعه و ساخت نسخهٔ تولید
+- Tailwind CSS برای ظاهر واکنش‌گرا
+- Vitest برای آزمون‌های واحد
+- ESLint برای بررسی ایستای کد
 
-**Prerequisites:**  Node.js
+## راه‌اندازی محلی
 
+پیش‌نیازها Node.js نسخهٔ 22 و npm هستند.
 
-1. Install dependencies:
-   `npm install`
-2. Run the app:
-   `npm run dev`
+```bash
+git clone https://github.com/Mahdi-Arts/MahdiYar-AI.git
+cd MahdiYar-AI
+npm ci
+npm run dev
+```
 
-The UI can be previewed locally; AI features remain unavailable until a secure
-server-side provider integration is implemented.
+Vite نشانی محلی را در ترمینال نشان می‌دهد. معمولاً برنامه در `http://localhost:3000` باز می‌شود. برای دسترسی از دستگاه دیگری در شبکهٔ محلی می‌توانید اجرا کنید:
 
-The **Preview** tab contains three fixed synthetic scenarios for account help,
-product guidance, and religious questions. It does not call AI, send network
-requests, read account data, access the microphone or files, or save chat input.
-The religious example intentionally provides no answer or citation while no
-reviewed source collection is configured. These examples are not live service
-capabilities.
+```bash
+npm run dev -- --host 0.0.0.0
+```
+
+این گزینه فقط سرور توسعه را روی رابط‌های شبکه در دسترس می‌گذارد. برای استفادهٔ واقعی، نسخهٔ تولید را پشت میزبانی و API پیکربندی‌شدهٔ سایت اجرا کنید.
+
+## فرمان‌های توسعه
+
+```bash
+npm run dev                 # سرور توسعه
+npm run typecheck           # بررسی نوع‌های TypeScript
+npm run lint                # ESLint با توقف در صورت وجود هشدار
+npm test                    # آزمون‌های Vitest
+npm run build               # ساخت نسخهٔ تولید در dist/
+npm run test:bundle-safety  # بررسی ایمنی باندل تولید
+npm run preview             # پیش‌نمایش محلی باندل ساخته‌شده
+npm audit                   # بررسی آسیب‌پذیری وابستگی‌ها
+```
+
+برای اجرای بررسی‌های کامل محلی:
+
+```bash
+npm ci
+npm run typecheck
+npm run lint
+npm test
+GEMINI_API_KEY=MAHDIYAR_CI_KEY_SENTINEL npm run build
+npm run test:bundle-safety
+npm audit
+```
+
+مقدار آزمایشی در فرمان build فقط برای اطمینان از نبودن کلید در باندل است. کلید واقعی ارائه‌دهنده را در متغیرهای مرورگر، تنظیمات Vite یا فایل‌های تولیدشده قرار ندهید.
+
+## اتصال سمت سرور
+
+رابط از مسیرهای هم‌مبدأ زیر استفاده می‌کند:
+
+- `GET /api/mahdiyar/status` برای وضعیت و ارائه‌دهندهٔ چت
+- `GET /api/mahdiyar/quota?service=chat` برای سهمیه
+- `POST /api/mahdiyar/chat` برای درخواست گفت‌وگو
+
+پیاده‌سازی Worker در مخزن [MahdiArts.ir](https://github.com/Mahdi-Arts/MahdiArts.ir/blob/main/workers/mahdiyar-ai.mjs) نگهداری می‌شود. تنظیم رازها، سهمیه، محدودیت نرخ، مجوز مبدأها و استقرار باید در همان لایهٔ سرور انجام شود. این رابط نباید حاوی کلید مدل باشد.
+
+## ساختار اصلی
+
+```text
+components/       صفحات و اجزای رابط
+contexts/         زبان، پوسته و وضعیت کاربر
+services/         ارتباط مرورگر با API مهدی‌یار
+lib/              خواندن و نوشتن امن دادهٔ محلی
+scripts/          بررسی ایمنی باندل
+translations.ts   متن‌های رابط چندزبانه
+.github/workflows/ بررسی‌های خودکار CI
+```
+
+## امنیت و حریم خصوصی
+
+- کلید ارائه‌دهنده در این مخزن وجود ندارد و نباید به کد مرورگر افزوده شود.
+- بررسی باندل خروجی، نبودن کلید و مقدار آزمایشی CI را کنترل می‌کند.
+- سیاست CSP برای باندل تولید در تنظیمات Vite تعریف شده است.
+- تاریخچه و تنظیمات در `localStorage` مرورگر ذخیره می‌شوند. پاک‌کردن داده‌های سایت آن‌ها را حذف می‌کند.
+- پیش‌نمایش از داده‌های ساختگی استفاده می‌کند و درخواست شبکه‌ای نمی‌فرستد.
+
+## CI و مشارکت
+
+برای درخواست‌های ادغام و به‌روزرسانی `main`، CI نصب وابستگی‌ها، build، بررسی bundle، بررسی TypeScript، lint و آزمون‌ها را اجرا می‌کند. پیش از ارسال تغییر، فرمان‌های بخش «فرمان‌های توسعه» را اجرا و وضعیت قابلیت‌ها و محدودیت‌های مستندشده را به‌روز کنید.
+
+## برنامهٔ ادامهٔ کار
+
+اتصال یکپارچهٔ آزمایشی به Worker، آزمون رابط در مرورگر، پوشش دسترس‌پذیری خودکار و تهیهٔ منابع دینی دارای مجوز، پیش‌نیازهای توسعهٔ پاسخ‌گویی دینی مستند هستند. پیش از وجود مجموعهٔ منابع بررسی‌شده و آزمون بازیابی، پاسخ دینی مستند را قابلیت آماده معرفی نکنید.
