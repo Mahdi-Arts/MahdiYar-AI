@@ -12,7 +12,7 @@ interface MessageBubbleProps {
 }
 
 export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, highlightTerm = '' }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { profile } = useUser();
   const isUser = message.role === 'user';
   const handleShare = async () => {
@@ -150,7 +150,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message, highlight
           )}
           
           <span className="text-xs text-gray-600 dark:text-gray-300 mt-1 px-1">
-            {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            {new Date(message.timestamp).toLocaleTimeString(language === 'fa' ? 'fa-IR' : language, { hour: '2-digit', minute: '2-digit' })}
           </span>
         </div>
       </div>

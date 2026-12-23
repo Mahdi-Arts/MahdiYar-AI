@@ -60,26 +60,27 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
 
       {/* Header */}
       <header className="bg-islamic-dark text-white shadow-lg z-10 sticky top-0 border-b border-white/10">
-        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3 cursor-pointer" onClick={() => onViewChange('chat')}>
-            <div className="w-10 h-10 bg-islamic-gold rounded-full flex items-center justify-center shadow-md border-2 border-white/20 text-islamic-dark relative overflow-hidden group">
+        <div className="max-w-4xl mx-auto px-2 sm:px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3 cursor-pointer" onClick={() => onViewChange('chat')}>
+            <div className="hidden min-[380px]:flex w-10 h-10 bg-islamic-gold rounded-full items-center justify-center shadow-md border-2 border-white/20 text-islamic-dark relative overflow-hidden group">
                <div className="absolute inset-0 bg-white/10 scale-0 group-hover:scale-100 transition-transform rounded-full"></div>
                <BookOpen size={20} />
             </div>
             <div>
-              <h1 className="font-bold text-xl leading-none">{t('mahdiyar.app.title')}</h1>
-              <span className="text-xs text-amber-100 font-light">{t('mahdiyar.app.subtitle')}</span>
+              <h1 className="whitespace-nowrap font-bold text-base sm:text-xl leading-normal">{t('mahdiyar.app.title')}</h1>
+              <span className="hidden sm:block text-xs text-amber-100 font-light">{t('mahdiyar.app.subtitle')}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 md:gap-3">
-            <nav className="flex gap-1 md:gap-2">
+          <div className="flex items-center gap-1 md:gap-3">
+            <nav className="flex gap-0.5 md:gap-2">
               <button
                 onClick={() => onViewChange('preview')}
                 className={`p-2 rounded-lg transition-colors flex items-center gap-2 ${
                   currentView === 'preview' ? 'bg-white/10 text-amber-100' : 'hover:bg-white/5'
                 }`}
                 title={language === 'en' ? 'Safe preview' : 'پیش‌نمایش امن'}
+                aria-label={language === 'en' ? 'Safe preview' : 'پیش‌نمایش امن'}
               >
                 <PanelsTopLeft size={18} />
                 <span className="hidden sm:inline text-sm">{language === 'en' ? 'Preview' : 'پیش‌نمایش'}</span>
@@ -90,6 +91,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
                   currentView === 'chat' ? 'bg-white/10 text-amber-100' : 'hover:bg-white/5'
                 }`}
                 title={t('mahdiyar.nav.chat')}
+                aria-label={t('mahdiyar.nav.chat')}
               >
                 <MessageSquare size={18} />
                 <span className="hidden sm:inline text-sm">{t('mahdiyar.nav.chat')}</span>
@@ -100,6 +102,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
                   currentView === 'profile' ? 'bg-white/10 text-amber-100' : 'hover:bg-white/5'
                 }`}
                 title={t('mahdiyar.nav.profile')}
+                aria-label={t('mahdiyar.nav.profile')}
               >
                 <UserCircle size={18} />
                 <span className="hidden sm:inline text-sm">{t('mahdiyar.nav.profile')}</span>
@@ -110,6 +113,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
                   currentView === 'proposal' ? 'bg-white/10 text-amber-100' : 'hover:bg-white/5'
                 }`}
                 title={t('mahdiyar.nav.proposal')}
+                aria-label={t('mahdiyar.nav.proposal')}
               >
                 <Info size={18} />
                 <span className="hidden sm:inline text-sm">{t('mahdiyar.nav.proposal')}</span>
