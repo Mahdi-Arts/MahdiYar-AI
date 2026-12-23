@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Send, Search, Brain, Globe, Loader2, Trash2, X, RotateCcw } from 'lucide-react';
 import { Message, ChatMode, ChatSession } from '../types';
 import { getTextProviderStatus, getTextQuotaStatus, sendMessageToGemini } from '../services/geminiService';
+import { loadSessions } from '../lib/storage';
 import { MessageBubble } from './MessageBubble';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useUser } from '../contexts/UserContext';
@@ -108,15 +109,7 @@ export const ChatInterface: React.FC = () => {
   // 1. Initialize Session (Migration & Load)
   useEffect(() => {
     const initializeSession = () => {
-        let sessions: ChatSession[] = [];
-        try {
-            const savedSessions = localStorage.getItem('chat_sessions');
-            if (savedSessions) {
-                sessions = JSON.parse(savedSessions);
-            }
-        } catch (e) {
-            console.error("Error loading sessions:", e);
-        }
+        const sessions = loadSessions();
 
         // If we have an activeSessionId, try to load it
         if (activeSessionId) {
@@ -160,8 +153,7 @@ export const ChatInterface: React.FC = () => {
   // 2. Save Messages to Session
   const saveMessagesToSession = (newMessages: Message[]) => {
       try {
-          const savedSessions = localStorage.getItem('chat_sessions');
-          let sessions: ChatSession[] = savedSessions ? JSON.parse(savedSessions) : [];
+          const sessions = loadSessions();
           
           const currentId = activeSessionId || Date.now().toString();
           if (!activeSessionId) setActiveSessionId(currentId);
@@ -337,7 +329,7 @@ export const ChatInterface: React.FC = () => {
   }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       handleSend();
     }
@@ -410,6 +402,7 @@ export const ChatInterface: React.FC = () => {
                     }}
                     className={`p-2 rounded-full transition-colors ${isSearchVisible ? 'bg-islamic-light text-white' : 'text-gray-400 hover:text-islamic-dark dark:hover:text-islamic-gold hover:bg-gray-100 dark:hover:bg-gray-700'}`}
                     title={t('mahdiyar.chat.search_placeholder')}
+                    aria-label={t('mahdiyar.chat.search_placeholder')}
                 >
                     <Search size={18} />
                 </button>
@@ -422,6 +415,7 @@ export const ChatInterface: React.FC = () => {
                         : 'text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30'
                     }`}
                     title={t('mahdiyar.actions.clear')}
+                    aria-label={t('mahdiyar.actions.clear')}
                 >
                     {isClearConfirming ? (
                         <>
@@ -473,7 +467,7 @@ export const ChatInterface: React.FC = () => {
       </div>
 
       {/* Messages Area */}
-      <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-thin scrollbar-thumb-islamic-light/20 dark:scrollbar-thumb-gray-600">
+      <div ref={messagesContainerRef} role="log" aria-live="polite" aria-busy={isLoading} className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-thin scrollbar-thumb-islamic-light/20 dark:scrollbar-thumb-gray-600">
         {filteredMessages.length === 0 && searchQuery ? (
              <div className="flex flex-col items-center justify-center h-full text-gray-400 gap-2 opacity-50">
                  <Search size={32} />
@@ -548,6 +542,7 @@ export const ChatInterface: React.FC = () => {
         <div className="relative flex items-end gap-3 max-w-3xl mx-auto">
           <textarea
             ref={inputRef}
+            aria-label={t('mahdiyar.chat.placeholder')}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}

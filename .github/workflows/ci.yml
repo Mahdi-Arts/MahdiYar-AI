@@ -20,4 +20,6 @@ jobs:
       - run: npm ci
       - run: GEMINI_API_KEY=MAHDIYAR_CI_KEY_SENTINEL npm run build
       - run: npm run test:bundle-safety
-      - run: npx tsc --noEmit
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
