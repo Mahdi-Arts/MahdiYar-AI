@@ -16,7 +16,7 @@ interface ProfileViewProps {
 
 export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
   const { t, language, setLanguage, dir } = useLanguage();
-  const { profile, updateProfile, voiceSettings, setVoiceSettings, setActiveSessionId } = useUser();
+  const { activeSessionId, profile, updateProfile, voiceSettings, setVoiceSettings, setActiveSessionId } = useUser();
   const { theme, toggleTheme } = useTheme();
   
   const [stats, setStats] = useState({ totalMessages: 0, lastActive: '' });
@@ -109,7 +109,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
         localStorage.setItem('chat_sessions', JSON.stringify(newSessions));
         loadData();
         setDeleteConfirmId(null);
-        if (typeof window !== 'undefined' && localStorage.getItem('activeSessionId') === sessionId) {
+        if (typeof window !== 'undefined' && activeSessionId === sessionId) {
              setActiveSessionId(null);
         }
     } else {
@@ -134,7 +134,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
 
   const handleResetAll = () => {
     if (isResetAllConfirming) {
-        localStorage.clear();
+        // Only MahdiYar's own keys: the origin is shared with /tools and /products.
+        ['chat_sessions', 'chat_history', 'mahdiyar_user_profile', 'mahdiyar_voice_settings', 'mahdiyar_theme', 'mahdiyar_lang']
+          .forEach((key) => localStorage.removeItem(key));
         
         updateProfile({ name: '', joinedAt: Date.now() });
         setNameInput('');
