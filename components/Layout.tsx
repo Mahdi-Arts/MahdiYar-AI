@@ -70,7 +70,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
             </div>
             <div>
               <h1 className="font-bold text-xl leading-none">{t('mahdiyar.app.title')}</h1>
-              <span className="text-xs text-islamic-gold/90 font-light">{t('mahdiyar.app.subtitle')}</span>
+              <span className="text-xs text-amber-100 font-light">{t('mahdiyar.app.subtitle')}</span>
             </div>
           </div>
 
@@ -79,7 +79,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
               <button
                 onClick={() => onViewChange('preview')}
                 className={`p-2 rounded-lg transition-colors flex items-center gap-2 ${
-                  currentView === 'preview' ? 'bg-white/10 text-islamic-gold' : 'hover:bg-white/5'
+                  currentView === 'preview' ? 'bg-white/10 text-amber-100' : 'hover:bg-white/5'
                 }`}
                 title={language === 'en' ? 'Safe preview' : 'پیش‌نمایش امن'}
               >
@@ -89,7 +89,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
               <button
                 onClick={() => onViewChange('chat')}
                 className={`p-2 rounded-lg transition-colors flex items-center gap-2 ${
-                  currentView === 'chat' ? 'bg-white/10 text-islamic-gold' : 'hover:bg-white/5'
+                  currentView === 'chat' ? 'bg-white/10 text-amber-100' : 'hover:bg-white/5'
                 }`}
                 title={t('mahdiyar.nav.chat')}
               >
@@ -99,7 +99,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
               <button
                 onClick={() => onViewChange('profile')}
                 className={`p-2 rounded-lg transition-colors flex items-center gap-2 ${
-                  currentView === 'profile' ? 'bg-white/10 text-islamic-gold' : 'hover:bg-white/5'
+                  currentView === 'profile' ? 'bg-white/10 text-amber-100' : 'hover:bg-white/5'
                 }`}
                 title={t('mahdiyar.nav.profile')}
               >
@@ -109,7 +109,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
               <button
                 onClick={() => onViewChange('proposal')}
                 className={`p-2 rounded-lg transition-colors flex items-center gap-2 ${
-                  currentView === 'proposal' ? 'bg-white/10 text-islamic-gold' : 'hover:bg-white/5'
+                  currentView === 'proposal' ? 'bg-white/10 text-amber-100' : 'hover:bg-white/5'
                 }`}
                 title={t('mahdiyar.nav.proposal')}
               >

@@ -3,7 +3,7 @@ import { loadSessions } from '../lib/storage';
 import React, { useState, useEffect } from 'react';
 import { 
   User, Settings, BarChart2, Volume2, UserRound, Globe, History, Calendar, 
-  MessageSquare, Trash2, Moon, Sun, Download, ShieldAlert, Save, X, 
+  MessageSquare, Trash2, Moon, Sun, Download, ShieldAlert, Save,
   Plus, MessageCircle, AlertCircle, ChevronRight, UserCircle 
 } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
@@ -190,7 +190,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
              
              <div className="z-10 flex-1">
                  <h1 className="text-3xl font-bold text-islamic-dark dark:text-islamic-gold mb-1">{profile.name || t('mahdiyar.profile.guest')}</h1>
-                 <p className="text-gray-500 dark:text-gray-400 text-sm flex items-center gap-2 opacity-80">
+                 <p className="text-gray-600 dark:text-gray-300 text-sm flex items-center gap-2">
                      <Calendar size={14} /> 
                      <span>{t('mahdiyar.profile.joined')}: {new Date(profile.joinedAt).toLocaleDateString(language === 'fa' ? 'fa-IR' : 'en-US')}</span>
                  </p>
@@ -206,10 +206,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
                 </h2>
                 <div className="grid md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('mahdiyar.profile.name_label')}</label>
+                        <label htmlFor="profile-name" className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('mahdiyar.profile.name_label')}</label>
                         <div className="flex gap-2">
                             <input 
-                                type="text" 
+                                id="profile-name"
+                                type="text"
                                 value={nameInput}
                                 onChange={(e) => setNameInput(e.target.value)}
                                 placeholder={t('mahdiyar.profile.name_placeholder')}
@@ -238,7 +239,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
                                 {t('mahdiyar.profile.language')}
                             </div>
                         </div>
-                        <select value={language} onChange={(e) => setLanguage(e.target.value as any)} className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl p-2.5 text-sm text-gray-800 dark:text-gray-200 outline-none focus:ring-2 focus:ring-islamic-light/20 cursor-pointer">
+                        <select aria-label={t('mahdiyar.profile.language')} value={language} onChange={(e) => setLanguage(e.target.value as typeof language)} className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl p-2.5 text-sm text-gray-800 dark:text-gray-200 outline-none focus:ring-2 focus:ring-islamic-light/20 cursor-pointer">
                             <option value="fa">فارسی (Persian)</option>
                             <option value="en">English</option>
                             <option value="ar">العربية (Arabic)</option>
@@ -259,8 +260,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
                             </div>
                         </div>
                         <div className="flex gap-2 p-1 bg-gray-200 dark:bg-gray-800 rounded-xl">
-                            <button onClick={() => theme === 'dark' && toggleTheme()} className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${theme === 'light' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`}><Sun size={14} />{t('mahdiyar.profile.theme_light')}</button>
-                            <button onClick={() => theme === 'light' && toggleTheme()} className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${theme === 'dark' ? 'bg-gray-700 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`}><Moon size={14} />{t('mahdiyar.profile.theme_dark')}</button>
+                            <button onClick={() => theme === 'dark' && toggleTheme()} className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${theme === 'light' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white'}`}><Sun size={14} />{t('mahdiyar.profile.theme_light')}</button>
+                            <button onClick={() => theme === 'light' && toggleTheme()} className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${theme === 'dark' ? 'bg-gray-700 text-white shadow-sm' : 'text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white'}`}><Moon size={14} />{t('mahdiyar.profile.theme_dark')}</button>
                         </div>
                     </div>
                 </div>
@@ -277,7 +278,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
                         <span className="text-sm text-gray-600 dark:text-gray-400">{t('mahdiyar.settings.voice_tooltip')}</span>
                         <div className="flex items-center gap-3 bg-white dark:bg-gray-800 px-3 py-1.5 rounded-lg border dark:border-gray-700">
                              <span className="text-xs text-gray-500">{t('mahdiyar.settings.speed')}</span>
-                             <input type="range" min="0.5" max="2.0" step="0.1" value={voiceSettings.speed} onChange={(e) => setVoiceSettings({...voiceSettings, speed: parseFloat(e.target.value)})} className="w-24 h-1.5 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer accent-islamic-gold" />
+                             <input aria-label={t('mahdiyar.settings.speed')} type="range" min="0.5" max="2.0" step="0.1" value={voiceSettings.speed} onChange={(e) => setVoiceSettings({...voiceSettings, speed: parseFloat(e.target.value)})} className="w-24 h-1.5 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer accent-islamic-gold" />
                              <span className="text-xs font-mono font-bold w-8 text-right">{voiceSettings.speed}x</span>
                         </div>
                      </div>
@@ -341,7 +342,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
                                             <p className="text-gray-700 dark:text-gray-200 truncate font-medium group-hover:text-islamic-dark dark:group-hover:text-white transition-colors">
                                                 {session.title}
                                             </p>
-                                            <span className="text-[10px] text-gray-400 flex items-center gap-1 mt-0.5">
+                                            <span className="text-xs text-gray-600 dark:text-gray-300 flex items-center gap-1 mt-0.5">
                                                 {new Date(session.lastUpdated).toLocaleDateString(language === 'fa' ? 'fa-IR' : 'en-US')}
                                             </span>
                                         </div>
@@ -371,7 +372,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
                                 </div>
                             ))
                         ) : (
-                            <div className="text-center text-gray-400 py-6 text-sm italic bg-white dark:bg-gray-800 rounded-xl border border-dashed border-gray-200 dark:border-gray-700 flex flex-col items-center gap-2">
+                            <div className="text-center text-gray-600 dark:text-gray-300 py-6 text-sm italic bg-white dark:bg-gray-800 rounded-xl border border-dashed border-gray-200 dark:border-gray-700 flex flex-col items-center gap-2">
                                 <MessageCircle size={24} className="opacity-50" />
                                 <span>{t('mahdiyar.profile.no_history')}</span>
                             </div>

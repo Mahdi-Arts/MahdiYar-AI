@@ -341,8 +341,9 @@ export const ChatInterface: React.FC = () => {
       <div className="px-4 py-3 border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-900 flex flex-col gap-2 transition-colors duration-300 z-20">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
-                <select 
-                    value={mode} 
+                <select
+                    aria-label={t('mahdiyar.modes.label')}
+                    value={mode}
                     onChange={(event) => {
                       const nextMode = event.target.value as ChatMode;
                       if (nextMode !== mode) {
@@ -439,7 +440,7 @@ export const ChatInterface: React.FC = () => {
       {/* Messages Area */}
       <div ref={messagesContainerRef} role="log" aria-live="polite" aria-busy={isLoading} className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-thin scrollbar-thumb-islamic-light/20 dark:scrollbar-thumb-gray-600">
         {filteredMessages.length === 0 && searchQuery ? (
-             <div className="flex flex-col items-center justify-center h-full text-gray-400 gap-2 opacity-50">
+             <div className="flex flex-col items-center justify-center h-full text-gray-600 dark:text-gray-300 gap-2">
                  <Search size={32} />
                  <span>{t('mahdiyar.chat.no_results')}</span>
              </div>
