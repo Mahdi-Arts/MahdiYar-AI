@@ -518,7 +518,7 @@ export const ChatInterface: React.FC = () => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={t('mahdiyar.chat.placeholder')}
-            className="h-14 max-h-32 w-full resize-none rounded-2xl border border-gray-300 bg-white py-4 text-sm shadow-sm transition-colors focus:border-islamic-light focus:outline-none focus:ring-1 focus:ring-islamic-light dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
+            className="h-14 max-h-32 w-full resize-none rounded-2xl border border-gray-300 bg-white px-4 py-4 text-sm shadow-sm transition-colors focus:border-islamic-light focus:outline-none focus:ring-1 focus:ring-islamic-light dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
             dir={dir}
             disabled={!textProviderReady || isLoading}
             maxLength={1200}
