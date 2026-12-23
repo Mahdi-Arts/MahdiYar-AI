@@ -2,9 +2,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { AppView } from '../types';
 import { BookOpen, MessageSquare, Info, Languages, Moon, Sun, UserCircle, PanelsTopLeft } from 'lucide-react';
-import { useLanguage } from '../contexts/LanguageContext';
+import { useLanguage, type Language } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { useUser } from '../contexts/UserContext';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -15,7 +14,6 @@ interface LayoutProps {
 export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewChange }) => {
   const { t, language, setLanguage, dir } = useLanguage();
   const { theme, toggleTheme } = useTheme();
-  const { profile } = useUser();
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement>(null);
 
@@ -46,7 +44,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, currentView, onViewCha
   }, []);
 
   const handleLanguageSelect = (langCode: string) => {
-    setLanguage(langCode as any);
+    setLanguage(langCode as Language);
     setIsLangMenuOpen(false);
   };
 

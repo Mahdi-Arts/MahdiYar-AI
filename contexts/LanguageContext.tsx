@@ -1,7 +1,8 @@
+import { readItem, writeItem } from '../lib/storage';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { translations } from '../translations';
 
-type Language = 'fa' | 'en' | 'ar' | 'tr' | 'de' | 'fr' | 'es' | 'ru' | 'zh' | 'it';
+export type Language = 'fa' | 'en' | 'ar' | 'tr' | 'de' | 'fr' | 'es' | 'ru' | 'zh' | 'it';
 
 interface LanguageContextType {
   language: Language;
@@ -19,7 +20,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (typeof window !== 'undefined') {
       const requested = new URLSearchParams(window.location.search).get('lang');
       if (requested && translations[requested]) return requested as Language;
-      const saved = localStorage.getItem('mahdiyar_lang');
+      const saved = readItem('mahdiyar_lang');
       if (saved && translations[saved]) return saved as Language;
     }
     return 'fa';
@@ -28,14 +29,14 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const dir = RTL_LANGUAGES.includes(language) ? 'rtl' : 'ltr';
 
   useEffect(() => {
-    localStorage.setItem('mahdiyar_lang', language);
+    writeItem('mahdiyar_lang', language);
     document.documentElement.lang = language;
     document.documentElement.dir = dir;
   }, [language, dir]);
 
   const t = (path: string): string => {
     const keys = path.split('.');
-    let current: any = translations[language];
+    let current: unknown = translations[language];
     
     // Fallback chain: Current Language -> FA -> EN -> Key
     const fallbacks = [language, 'fa', 'en'];
@@ -44,8 +45,8 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       current = translations[lang];
       let found = true;
       for (const key of keys) {
-        if (current && current[key]) {
-          current = current[key];
+        if (current && typeof current === 'object' && key in current) {
+          current = (current as Record<string, unknown>)[key];
         } else {
           found = false;
           break;
