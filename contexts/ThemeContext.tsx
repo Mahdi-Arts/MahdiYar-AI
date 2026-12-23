@@ -1,3 +1,4 @@
+import { readItem, writeItem } from '../lib/storage';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
@@ -13,7 +14,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('mahdiyar_theme');
+      const saved = readItem('mahdiyar_theme');
       if (saved === 'dark' || saved === 'light') return saved;
       if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
         return 'dark';
@@ -23,7 +24,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
 
   useEffect(() => {
-    localStorage.setItem('mahdiyar_theme', theme);
+    writeItem('mahdiyar_theme', theme);
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {

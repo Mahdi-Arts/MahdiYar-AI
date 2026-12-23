@@ -1,6 +1,6 @@
 
 import { loadSessions } from '../lib/storage';
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import { 
   User, Settings, BarChart2, Volume2, UserRound, Globe, History, Calendar, 
   MessageSquare, Trash2, Moon, Sun, Download, ShieldAlert, Save,
@@ -27,38 +27,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ onViewChange }) => {
   const [isClearHistoryConfirming, setIsClearHistoryConfirming] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadData();
+  const loadData = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      const sorted = loadSessions().sort((a, b) => b.lastUpdated - a.lastUpdated);
+      setSessions(sorted);
+      setStats({
+        totalMessages: sorted.reduce((acc, s) => acc + s.messages.filter(m => m.role === 'user').length, 0),
+        lastActive: sorted[0] ? new Date(sorted[0].lastUpdated).toLocaleDateString(language === 'fa' ? 'fa-IR' : 'en-US') : '-',
+      });
+    }
   }, [language]);
 
-  const loadData = () => {
-    if (typeof window !== 'undefined') {
-      const savedSessions = JSON.stringify(loadSessions());
-      if (savedSessions) {
-        try {
-          const parsedSessions: ChatSession[] = JSON.parse(savedSessions);
-          // Sort by last updated descending
-          const sortedSessions = parsedSessions.sort((a, b) => b.lastUpdated - a.lastUpdated);
-          setSessions(sortedSessions);
-
-          const totalMsgs = sortedSessions.reduce((acc, s) => acc + s.messages.filter(m => m.role === 'user').length, 0);
-          const lastActivity = sortedSessions.length > 0 
-            ? new Date(sortedSessions[0].lastUpdated).toLocaleDateString(language === 'fa' ? 'fa-IR' : 'en-US')
-            : '-';
-          
-          setStats({
-            totalMessages: totalMsgs,
-            lastActive: lastActivity
-          });
-        } catch (e) {
-          console.error("Failed to parse sessions", e);
-        }
-      } else {
-        setStats({ totalMessages: 0, lastActive: '-' });
-        setSessions([]);
-      }
-    }
-  };
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   const handleNameSave = () => {
     updateProfile({ name: nameInput });

@@ -31,3 +31,23 @@ export function resolveSession(sessions: ChatSession[], activeId: string | null)
     messages: saved?.messages,
   };
 }
+
+// Storage can throw (blocked site data, full quota) or hold corrupt JSON.
+export function readItem(key: string): string | null {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+export function writeItem(key: string, value: string): void {
+  try { localStorage.setItem(key, value); } catch { /* keep in-memory state */ }
+}
+
+export function readJson<T extends object>(key: string, fallback: T): T {
+  try {
+    const data: unknown = JSON.parse(readItem(key) ?? 'null');
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return fallback;
+    const valid = Object.entries(data).filter(([k, v]) => typeof v === typeof fallback[k as keyof T]);
+    return { ...fallback, ...Object.fromEntries(valid) };
+  } catch {
+    return fallback;
+  }
+}

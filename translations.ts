@@ -1,5 +1,5 @@
 
-export const translations: Record<string, any> = {
+export const translations: Record<string, unknown> = {
   fa: {
     mahdiyar: {
       app: {

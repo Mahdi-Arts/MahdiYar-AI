@@ -1,5 +1,4 @@
-import type { GoogleGenAI } from "@google/genai";
-import { Message, Source, ChatMode, VoiceSettings } from "../types";
+import { Message, Source, ChatMode } from "../types";
 
 /**
  * Client-side provider access is intentionally disabled. A provider must be
@@ -7,7 +6,6 @@ import { Message, Source, ChatMode, VoiceSettings } from "../types";
  * can be enabled; never embed a provider key in a browser bundle.
  */
 export const AI_PROVIDER_UNAVAILABLE = "AI_PROVIDER_UNAVAILABLE";
-export const AI_PROVIDER_CONFIGURED = false;
 export const AI_PROVIDER_UNAVAILABLE_MESSAGE =
   "MahdiYar AI is not configured on a secure server. No content was sent.";
 
@@ -38,22 +36,6 @@ export async function getTextQuotaStatus(): Promise<TextQuotaStatus | null> {
     return { remaining: body.remaining, resetAt: body.resetAt, cohort: body.cohort };
   } catch { return null; }
 }
-
-export const ai = {
-  live: {
-    connect: async () => {
-      throw new Error(AI_PROVIDER_UNAVAILABLE_MESSAGE);
-    },
-  },
-} as unknown as GoogleGenAI;
-
-export const getLanguageName = (language: string): string => {
-  const langNameMap: Record<string, string> = {
-    fa: 'Persian (Farsi)', en: 'English', ar: 'Arabic', tr: 'Turkish',
-    de: 'German', fr: 'French', es: 'Spanish', ru: 'Russian', zh: 'Chinese', it: 'Italian'
-  };
-  return langNameMap[language] || 'Persian';
-};
 
 function unavailable(): never {
   const error = new Error(AI_PROVIDER_UNAVAILABLE_MESSAGE);
@@ -114,14 +96,3 @@ export const sendMessageToGemini = async (
   ) : [];
   return { text: body.answer.trim(), sources };
 };
-
-export const transcribeAudio = async (
-  _audioBase64: string,
-  _mimeType: string,
-  _language: string
-): Promise<string> => unavailable();
-
-export const generateSpeech = async (
-  _text: string,
-  _voiceSettings: VoiceSettings
-): Promise<ArrayBuffer> => unavailable();

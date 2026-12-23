@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { FileText, Database, Globe, Cpu, User, FileCheck, Sparkles, ArrowDown, Search } from 'lucide-react';
+import { FileText, Database, Globe, Cpu, User, FileCheck, Sparkles, ArrowDown } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
 export const ProposalView: React.FC = () => {

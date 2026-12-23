@@ -1,3 +1,4 @@
+import { writeItem, readJson } from '../lib/storage';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { VoiceSettings } from '../types';
@@ -19,30 +20,20 @@ interface UserContextType {
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [profile, setProfile] = useState<UserProfile>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('mahdiyar_user_profile');
-      if (saved) return JSON.parse(saved);
-    }
-    return { name: '', joinedAt: Date.now() };
-  });
+  const [profile, setProfile] = useState<UserProfile>(() =>
+    readJson('mahdiyar_user_profile', { name: '', joinedAt: Date.now() }));
 
-  const [voiceSettings, setVoiceSettings] = useState<VoiceSettings>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('mahdiyar_voice_settings');
-      if (saved) return JSON.parse(saved);
-    }
-    return { name: 'Kore', speed: 1.0 };
-  });
+  const [voiceSettings, setVoiceSettings] = useState<VoiceSettings>(() =>
+    readJson('mahdiyar_voice_settings', { name: 'Kore', speed: 1.0 }));
 
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
 
   useEffect(() => {
-    localStorage.setItem('mahdiyar_user_profile', JSON.stringify(profile));
+    writeItem('mahdiyar_user_profile', JSON.stringify(profile));
   }, [profile]);
 
   useEffect(() => {
-    localStorage.setItem('mahdiyar_voice_settings', JSON.stringify(voiceSettings));
+    writeItem('mahdiyar_voice_settings', JSON.stringify(voiceSettings));
   }, [voiceSettings]);
 
   const updateProfile = (newProfile: Partial<UserProfile>) => {
